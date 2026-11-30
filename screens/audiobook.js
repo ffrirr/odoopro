@@ -73,13 +73,13 @@ export function renderAudiobook(container, initialTopicId = 'all', initialQuesti
 
     const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
 
-    // Topic quick counts
+    // Topic counts for all categories
     const topicCounts = {
       all: QUESTIONS.length,
-      accounting: QUESTIONS.filter(q => q.topic === 'accounting').length,
-      inventory: QUESTIONS.filter(q => q.topic === 'inventory').length,
-      sales: QUESTIONS.filter(q => q.topic === 'sales').length,
     };
+    TOPICS.forEach(t => {
+      topicCounts[t.id] = QUESTIONS.filter(q => q.topic === t.id).length;
+    });
 
     container.innerHTML = `
       <div class="app-container mp3-studio-container">
@@ -310,15 +310,11 @@ export function renderAudiobook(container, initialTopicId = 'all', initialQuesti
                 <button class="mp3-pill-btn ${selectedTopicId === 'all' ? 'active' : ''}" data-tid="all">
                   Semua (${topicCounts.all})
                 </button>
-                <button class="mp3-pill-btn ${selectedTopicId === 'accounting' ? 'active' : ''}" data-tid="accounting">
-                  Akuntansi (${topicCounts.accounting})
-                </button>
-                <button class="mp3-pill-btn ${selectedTopicId === 'inventory' ? 'active' : ''}" data-tid="inventory">
-                  Inventory (${topicCounts.inventory})
-                </button>
-                <button class="mp3-pill-btn ${selectedTopicId === 'sales' ? 'active' : ''}" data-tid="sales">
-                  Sales (${topicCounts.sales})
-                </button>
+                ${TOPICS.map(t => `
+                  <button class="mp3-pill-btn ${selectedTopicId === t.id ? 'active' : ''}" data-tid="${t.id}">
+                    ${t.nama} (${topicCounts[t.id] || 0})
+                  </button>
+                `).join('')}
               </div>
 
               <!-- Search Box -->
@@ -393,6 +389,13 @@ export function renderAudiobook(container, initialTopicId = 'all', initialQuesti
         render();
       });
     });
+
+    const activePill = container.querySelector('.mp3-pill-btn.active');
+    if (activePill) {
+      setTimeout(() => {
+        activePill.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
+      }, 50);
+    }
 
     // Search Input
     const searchInput = container.querySelector('#mp3-search-input');
