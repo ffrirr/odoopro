@@ -239,7 +239,7 @@ function updateMiniPlayer() {
     return;
   }
 
-  const shouldShow = isAudioScreen || s.isPlaying || (!miniPlayerDismissed && mini.style.display === 'flex');
+  const shouldShow = !miniPlayerDismissed && (isAudioScreen || s.isPlaying || mini.style.display === 'flex');
 
   if (shouldShow) {
     mini.style.display = 'flex';
@@ -262,7 +262,7 @@ function updateMiniPlayer() {
     }
 
     if (closeBtn) {
-      closeBtn.style.display = isAudioScreen ? 'none' : 'flex';
+      closeBtn.style.display = 'flex';
     }
 
     if (toggleBtn) {
@@ -402,6 +402,10 @@ function router() {
     document.body.classList.add('landing-mode');
   } else {
     document.body.classList.remove('landing-mode');
+  }
+
+  if (hash.startsWith('#audiobook')) {
+    miniPlayerDismissed = false;
   }
 
   updateBottomNav(hash);

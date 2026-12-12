@@ -370,8 +370,18 @@ class AudioPlayerEngine {
       return;
     }
 
+    if (!this.audio.src || this.audio.src === window.location.href || this.audio.networkState === 3) {
+      this.playQuestion(this.currentQuestionId);
+      return;
+    }
+
     if (this.audio.paused) {
-      this.audio.play().catch(e => console.warn(e));
+      this.audio.play().catch(e => {
+        console.warn(e);
+        this.isPlaying = false;
+        this._emit('pause', this.getState());
+        this._emit('change', this.getState());
+      });
     } else {
       this.audio.pause();
     }

@@ -3857,12 +3857,12 @@ a:hover { color: var(--color-accent-hover); }
 /* Floating Mini Audio Player */
 .audio-mini-player {
   position: fixed;
-  bottom: 72px;
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px));
   left: 12px;
   right: 12px;
   max-width: 520px;
   margin: 0 auto;
-  z-index: 101;
+  z-index: 105;
   background: oklch(14% 0.02 260 / 0.96);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -3904,6 +3904,7 @@ a:hover { color: var(--color-accent-hover); }
   align-items: center;
   gap: var(--space-2);
   flex: 1;
+  min-width: 0;
   cursor: pointer;
   overflow: hidden;
 }
@@ -3938,18 +3939,21 @@ a:hover { color: var(--color-accent-hover); }
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
 }
 .mini-player-btn {
   background: var(--color-accent);
   color: var(--color-on-accent);
   border: none;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  touch-action: manipulation;
   transition: transform 0.1s ease;
 }
 .mini-player-btn:hover {
