@@ -9415,3 +9415,11 @@ body.landing-mode .main-content-wrap {
   background: var(--color-accent, #29CC57);
   box-shadow: none;
 }
+
+/* Reserve scroll room so the last card clears mini player + bottom dock */
+body.mini-player-open #app {
+  padding-bottom: calc(72px + 104px + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 1024px) {
+  body.mini-player-open #app { padding-bottom: 104px; }
+}

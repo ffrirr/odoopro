@@ -244,6 +244,7 @@ function updateMiniPlayer() {
 
   if (isLanding || !s.currentQuestion) {
     mini.style.display = 'none';
+    document.body.classList.remove('mini-player-open');
     return;
   }
 
@@ -251,6 +252,7 @@ function updateMiniPlayer() {
 
   if (shouldShow) {
     mini.style.display = 'flex';
+    document.body.classList.add('mini-player-open');
     const titleEl = document.getElementById('mini-player-title');
     const toggleBtn = document.getElementById('mini-player-toggle');
     const speedBtn = document.getElementById('mini-player-speed');
@@ -287,6 +289,7 @@ function updateMiniPlayer() {
     }
   } else {
     mini.style.display = 'none';
+    document.body.classList.remove('mini-player-open');
   }
 }
 
@@ -369,6 +372,7 @@ function initMiniPlayer() {
       if (audioPlayer.isPlaying) audioPlayer.togglePlay();
       const mini = document.getElementById('audio-mini-player');
       if (mini) mini.style.display = 'none';
+      document.body.classList.remove('mini-player-open');
     });
   }
 
