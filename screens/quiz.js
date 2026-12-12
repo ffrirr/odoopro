@@ -4,6 +4,7 @@ import { state, showToast } from '../app.js';
 import { audioPlayer } from './audio_player.js';
 
 let keyHandler = null;
+let timerInterval = null;
 
 export function renderQuiz(container, topicId) {
   let topic = TOPICS.find(t => t.id === topicId);
@@ -38,6 +39,7 @@ export function renderQuiz(container, topicId) {
   let score = 0;
   let confidence = null;
   let isBookmarked = false;
+  const startedAt = Date.now();
   const total = questions.length;
 
   function render() {
@@ -56,8 +58,6 @@ export function renderQuiz(container, topicId) {
       segmentsHtml += `<div class="${cls}"></div>`;
     }
 
-    // Check if question contains code-like structure
-    const hasCodeSnippet = q.soal.includes('def ') || q.soal.includes('env[') || q.soal.includes('model') || q.soal.includes('.py');
 
     container.innerHTML = `
       <div class="app-container quiz-app-container">
@@ -72,7 +72,7 @@ export function renderQuiz(container, topicId) {
           </div>
           <div class="quiz-timer-pill" id="quiz-timer">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            <span>18:42</span>
+            <span id="quiz-timer-value">00:00</span>
           </div>
         </div>
 
@@ -91,13 +91,7 @@ export function renderQuiz(container, topicId) {
         <div class="question-pro-card">
           <div class="qc-tags-row">
             <div class="qc-tag-group">
-              <span class="qc-chip qc-chip-type">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-                Multiple Choice
-              </span>
-              <span class="qc-chip qc-chip-diff">
-                🔥 ${idx % 3 === 0 ? 'Sulit' : idx % 2 === 0 ? 'Sedang' : 'Mudah'}
-              </span>
+              <span class="qc-chip qc-chip-type">${topic.nama}</span>
             </div>
             <button class="qc-bookmark-btn ${isBookmarked ? 'active' : ''}" id="btn-bookmark" aria-label="Tandai Soal">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
@@ -106,22 +100,7 @@ export function renderQuiz(container, topicId) {
 
           <h2 class="qc-question-text">${q.soal}</h2>
 
-          ${hasCodeSnippet ? `
-            <div class="qc-code-snippet">
-              <div class="code-snippet-header">
-                <div class="csh-file">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                  <span>account_move.py</span>
-                </div>
-                <div class="csh-action">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                </div>
-              </div>
-              <pre class="code-snippet-body"><code><span class="c-line"><span class="ln">1</span> <span class="c-kw">inv</span> = env[<span class="c-str">'account.move'</span>].browse(id)</span>
-<span class="c-line"><span class="ln">2</span> inv.amount_residual  <span class="c-comm"># 450.00</span></span>
-<span class="c-line"><span class="ln">3</span> inv.payment_state    <span class="c-comm"># ?</span></span></code></pre>
-            </div>
-          ` : ''}
+          
         </div>
 
         <!-- Options List -->
@@ -204,15 +183,15 @@ export function renderQuiz(container, topicId) {
               </div>
               <div class="confidence-3grid">
                 <button class="conf-card conf-yakin" data-conf="yakin">
-                  <div class="conf-icon">👍</div>
+                  <div class="conf-icon">●</div>
                   <div class="conf-name">Yakin</div>
                 </button>
                 <button class="conf-card conf-ragu" data-conf="ragu">
-                  <div class="conf-icon">⚠️</div>
+                  <div class="conf-icon">◐</div>
                   <div class="conf-name">Ragu</div>
                 </button>
                 <button class="conf-card conf-tebak" data-conf="tebak">
-                  <div class="conf-icon">🎲</div>
+                  <div class="conf-icon">○</div>
                   <div class="conf-name">Tebakan</div>
                 </button>
               </div>
@@ -220,7 +199,8 @@ export function renderQuiz(container, topicId) {
           ` : ''}
         ` : ''}
 
-        <!-- Audio Explanation Bar -->
+        <!-- Audio Explanation Bar: only after answering, so it does not compete with the question -->
+        ${submitted ? `
         <div class="quiz-mentor-audio-bar" id="btn-quiz-audio" data-qid="${q.id}">
           <button class="qma-play-btn" aria-label="Putar Pembahasan Audio">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -243,8 +223,9 @@ export function renderQuiz(container, topicId) {
               <span class="qma-dot off"></span>
             </div>
           </div>
-          <div class="qma-duration">1:24</div>
+          <div class="qma-duration">Audio</div>
         </div>
+        ` : ''}
 
         <!-- Sticky Floating Footer -->
         <div class="quiz-sticky-footer">
@@ -266,7 +247,7 @@ export function renderQuiz(container, topicId) {
               </button>
             `}
           </div>
-          <div class="qf-caption">Jawaban tersimpan otomatis · Tekan 1-4 untuk memilih</div>
+          <div class="qf-caption">Jawaban tersimpan otomatis</div>
         </div>
       </div>
     `;
@@ -348,4 +329,11 @@ export function renderQuiz(container, topicId) {
   };
   window.addEventListener('keydown', keyHandler);
   render();
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    const el = container.querySelector('#quiz-timer-value');
+    if (!el) { clearInterval(timerInterval); timerInterval = null; return; }
+    const sec = Math.floor((Date.now() - startedAt) / 1000);
+    el.textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+  }, 500);
 }

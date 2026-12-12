@@ -1,7 +1,7 @@
 {
   "name": "OdooPro — Sertifikasi Odoo 19",
   "short_name": "OdooPro",
-  "description": "Latihan 324 Soal Sertifikasi Resmi Odoo 19 dengan Spaced Repetition, Exam Simulator & Flashcard",
+  "description": "Latihan 300 Soal Sertifikasi Resmi Odoo 19 dengan Spaced Repetition, Exam Simulator & Flashcard",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

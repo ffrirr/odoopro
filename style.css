@@ -9365,3 +9365,33 @@ body.landing-mode .main-content-wrap {
     padding-bottom: 110px !important;
   }
 }
+
+/* ─── De-slop pass: one accent, neutral chips, calmer header ─── */
+.user-avatar-pill {
+  background: var(--color-ink, #1A1A1A);
+  box-shadow: none;
+}
+.streak-pill, .xp-pill {
+  background: var(--color-paper-1, #F8F8F8);
+  border: 1px solid var(--color-border);
+  color: var(--color-ink-2);
+  box-shadow: none;
+}
+.qc-chip, .qc-chip-type, .qc-chip-diff {
+  background: var(--color-paper-1, #F8F8F8);
+  border: 1px solid var(--color-border);
+  color: var(--color-ink-3);
+}
+.quiz-timer-pill {
+  background: var(--color-paper-1, #F8F8F8);
+  border: 1px solid var(--color-border);
+  color: var(--color-ink-2);
+}
+.qc-question-text {
+  font-size: 1.35rem;
+  line-height: 1.35;
+}
+.pro-option-text {
+  font-size: 0.95rem;
+  line-height: 1.5;
+}

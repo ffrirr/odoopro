@@ -19,7 +19,7 @@ export function renderLanding(container) {
             <a href="#topics" class="brilliant-nav-link">Kurikulum</a>
             <a href="#exam" class="brilliant-nav-link">Simulator Ujian</a>
             <a href="#tutor-section" class="brilliant-nav-link">AI Tutor</a>
-            <a href="#audiobook" class="brilliant-nav-link">Audiobook (321 Soal)</a>
+            <a href="#audiobook" class="brilliant-nav-link">Audiobook (300 Soal)</a>
             <a href="#dashboard" class="brilliant-nav-link">Dashboard Siswa</a>
           </div>
 
@@ -55,12 +55,12 @@ export function renderLanding(container) {
                 Mulai Belajar Sekarang →
               </a>
               <a href="#topics" class="brilliant-ghost-btn">
-                Jelajahi 321 Soal
+                Jelajahi 300 Soal
               </a>
             </div>
 
             <div class="brilliant-hero-guarantees">
-              <span>✓ 321 Soal Pearson VUE</span>
+              <span>✓ 300 Soal Pearson VUE</span>
               <span>·</span>
               <span>✓ Umpan Balik Instan</span>
               <span>·</span>
@@ -124,7 +124,7 @@ export function renderLanding(container) {
           </div>
           <div class="trust-stats-grid">
             <div class="trust-stat-item">
-              <span class="trust-val">321 Soal</span>
+              <span class="trust-val">300 Soal</span>
               <span class="trust-lbl">Odoo 19 & 18</span>
             </div>
             <div class="trust-stat-item">
@@ -187,7 +187,7 @@ export function renderLanding(container) {
         </div>
 
         <div class="curriculum-tabs-row">
-          <button class="curriculum-tab active">Semua Modul (321 Soal)</button>
+          <button class="curriculum-tab active">Semua Modul (300 Soal)</button>
           <a href="#quiz-accounting" class="curriculum-tab">Akuntansi & Finansial</a>
           <a href="#quiz-inventory" class="curriculum-tab">Inventory & Gudang</a>
           <a href="#quiz-mrp" class="curriculum-tab">Manufaktur & MRP</a>

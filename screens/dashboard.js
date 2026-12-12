@@ -255,7 +255,7 @@ export function renderDashboard(container) {
             <span class="bento-badge bento-badge-cyan">🎯 GARANSI KESIAPAN KELULUSAN 100%</span>
             <h2 class="bento-cta-title">Mulai Latihan Sekarang & Raih Gelar Konsultan Resmi</h2>
             <p class="bento-cta-sub">
-              Akses 321 bank soal terverifikasi, simulator ujian Pearson VUE, dan audio modul lengkap.
+              Akses 300 bank soal terverifikasi, simulator ujian Pearson VUE, dan audio modul lengkap.
             </p>
             <a href="#exam-play?mode=standard" class="bento-btn bento-btn-primary bento-btn-large" aria-label="Mulai sekarang gratis">
               <span>Mulai Belajar Sekarang (Gratis)</span>
