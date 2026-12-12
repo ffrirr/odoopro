@@ -224,10 +224,12 @@ export function renderAudiobook(container, initialTopicId = 'all', initialQuesti
       });
     });
 
+    const pillsRow = container.querySelector('.mp3-filter-pills-row');
     const activePill = container.querySelector('.mp3-pill-btn.active');
-    if (activePill) {
+    if (pillsRow && activePill && pillsRow.scrollWidth > pillsRow.clientWidth) {
       setTimeout(() => {
-        activePill.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
+        const targetLeft = activePill.offsetLeft - pillsRow.offsetLeft - (pillsRow.clientWidth / 2) + (activePill.clientWidth / 2);
+        pillsRow.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
       }, 50);
     }
 
@@ -256,10 +258,13 @@ export function renderAudiobook(container, initialTopicId = 'all', initialQuesti
       });
     });
 
+    const listEl = container.querySelector('.mp3-tracklist-scroll');
     const activeEl = container.querySelector('.mp3-track-row.active-track');
-    if (activeEl) {
+    // Only scroll the internal playlist container on desktop; never auto-scroll the page on mobile
+    if (window.innerWidth > 1080 && listEl && activeEl && listEl.scrollHeight > listEl.clientHeight) {
       setTimeout(() => {
-        activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        const targetTop = activeEl.offsetTop - listEl.offsetTop - (listEl.clientHeight / 2) + (activeEl.clientHeight / 2);
+        listEl.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
       }, 50);
     }
   }
