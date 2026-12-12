@@ -5285,7 +5285,8 @@ a:hover { color: var(--color-accent-hover); }
  * 📝 QUIZ & EXAM SCREEN (pen.dev redesign)
  * ══════════════════════════════════════════════════════════════════ */
 .quiz-app-container {
-  padding-bottom: 110px !important;
+  /* Action bar (~110px) sits above the 58px bottom nav on mobile */
+  padding-bottom: calc(110px + 58px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
 .quiz-pro-header {
@@ -5836,7 +5837,9 @@ a:hover { color: var(--color-accent-hover); }
 /* Sticky Bottom Footer */
 .quiz-sticky-footer {
   position: fixed;
-  bottom: 0;
+  /* Sit above the bottom nav dock (58px tab height + safe area) so the
+     "Periksa Jawaban" button is never covered by it on mobile. */
+  bottom: calc(58px + env(safe-area-inset-bottom, 0px));
   left: 0;
   right: 0;
   z-index: 99;
@@ -5845,7 +5848,7 @@ a:hover { color: var(--color-accent-hover); }
   -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid var(--color-border);
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06);
-  padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  padding: var(--space-3) var(--space-4);
   max-width: 520px;
   margin: 0 auto;
 }
@@ -9348,5 +9351,17 @@ body.landing-mode .main-content-wrap {
   }
   .brilliant-hero-h1 {
     font-size: 34px;
+  }
+}
+
+/* Desktop: bottom nav is hidden (sidebar instead), so the quiz action bar
+   returns to the very bottom and content padding shrinks back. */
+@media (min-width: 1024px) {
+  .quiz-sticky-footer {
+    bottom: 0;
+    padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  }
+  .quiz-app-container {
+    padding-bottom: 110px !important;
   }
 }
