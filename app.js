@@ -82,6 +82,14 @@ export const state = {
     this.save();
   },
 
+  updateConfidence(qId, confidence) {
+    const all = this.getAll();
+    if (!all[qId]) return;
+    all[qId] = { ...all[qId], confidence };
+    this._cache = all;
+    this.save();
+  },
+
   recordAnswer(qId, topic, isCorrect, confidence) {
     this.saveAnswer(qId, isCorrect, confidence);
   },
@@ -98,7 +106,7 @@ export const state = {
         if (s.status === 'correct') correct++;
       }
     });
-    return { total: qs.length, attempted, correct, pct: attempted > 0 ? Math.round((correct / attempted) * 100) : 0 };
+    return { total: qs.length, attempted, correct, pct: attempted > 0 ? Math.round((correct / attempted) * 100) : 0, completion: Math.round((attempted / qs.length) * 100) };
   },
 
   getOverallStats() {
@@ -111,7 +119,7 @@ export const state = {
         if (s.status === 'correct') correct++;
       }
     });
-    return { total: QUESTIONS.length, attempted, correct, pct: attempted > 0 ? Math.round((correct / attempted) * 100) : 0 };
+    return { total: QUESTIONS.length, attempted, correct, pct: attempted > 0 ? Math.round((correct / attempted) * 100) : 0, completion: Math.round((attempted / QUESTIONS.length) * 100) };
   },
 
   getWeakTopics() {

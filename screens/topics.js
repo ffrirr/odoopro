@@ -17,7 +17,7 @@ export function renderTopics(container) {
 
   function render() {
     const stats = state.getOverallStats();
-    const overallPct = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 64;
+    const overallPct = stats.completion ?? 0;
 
     // Filter topics
     let filteredTopics = TOPICS.filter(t => {
@@ -70,7 +70,7 @@ export function renderTopics(container) {
             <div class="progress-track" style="height:8px;background:rgba(255,255,255,0.06);margin-top:6px;">
               <div class="progress-fill" style="width:${overallPct}%;background:linear-gradient(90deg, #714B67, #00D2D3);"></div>
             </div>
-            <div class="hero-prog-sub">12 dari 19 bab diselesaikan siklus ini</div>
+            <div class="hero-prog-sub">${stats.attempted} dari ${stats.total} soal sudah dikerjakan · akurasi ${stats.pct}%</div>
           </div>
 
           <div class="hero-metric-tile">
@@ -84,8 +84,8 @@ export function renderTopics(container) {
           <div class="hero-metric-tile">
             <div class="metric-icon-wrap" style="color:#714B67;">🎧</div>
             <div class="metric-info">
-              <div class="metric-num">4.8h</div>
-              <div class="metric-sub">Audio Listened</div>
+              <div class="metric-num">${stats.attempted}</div>
+              <div class="metric-sub">Soal Dikerjakan</div>
             </div>
           </div>
         </div>
@@ -95,7 +95,7 @@ export function renderTopics(container) {
           ${filteredTopics.map(t => {
             const m = state.getTopicMastery(t.id);
             const info = domainWeights[t.id] || { weight: 15, audio: 5, flashcards: 10, tags: ['General'], icon: '📋' };
-            const effectivePct = m.attempted > 0 ? m.pct : 0;
+            const effectivePct = m.completion ?? 0;
             const isWeak = effectivePct < 60;
             const barColor = effectivePct >= 80 ? '#10B981' : effectivePct >= 60 ? '#00D2D3' : '#F59E0B';
 
@@ -120,7 +120,7 @@ export function renderTopics(container) {
                 <!-- Mastery Bar -->
                 <div class="card-mastery-block">
                   <div class="card-mastery-row">
-                    <span class="card-mastery-label">Mastery</span>
+                    <span class="card-mastery-label">Progres ${m.attempted}/${m.total} soal · akurasi ${m.pct}%</span>
                     <span class="card-mastery-pct" style="color:${barColor};">${effectivePct}%</span>
                   </div>
                   <div class="progress-track" style="height:6px;background:rgba(255,255,255,0.06);">

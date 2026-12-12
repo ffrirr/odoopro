@@ -275,13 +275,18 @@ export function renderQuiz(container, topicId) {
       if (selected === null) return;
       submitted = true;
       if (selected === q.jawaban) score++;
+      // Save immediately on submit; confidence is optional and must not
+      // gate whether progress is recorded.
+      state.saveAnswer(q.id, selected === q.jawaban, 'ragu');
+      state.recordActivity();
+      state.updateHeader();
       render();
     });
 
     container.querySelectorAll('.conf-card').forEach(btn => {
       btn.addEventListener('click', () => {
         confidence = btn.dataset.conf;
-        state.saveAnswer(q.id, selected === q.jawaban, confidence);
+        state.updateConfidence(q.id, confidence);
         state.recordActivity();
         render();
       });
@@ -322,9 +327,9 @@ export function renderQuiz(container, topicId) {
       if (e.key === 'Enter' || e.code === 'Space') {
         goNext();
       }
-      if (e.key === '1') { confidence = 'yakin'; state.saveAnswer(questions[idx].id, selected === questions[idx].jawaban, confidence); state.recordActivity(); render(); }
-      if (e.key === '2') { confidence = 'ragu'; state.saveAnswer(questions[idx].id, selected === questions[idx].jawaban, confidence); state.recordActivity(); render(); }
-      if (e.key === '3') { confidence = 'tebak'; state.saveAnswer(questions[idx].id, selected === questions[idx].jawaban, confidence); state.recordActivity(); render(); }
+      if (e.key === '1') { confidence = 'yakin'; state.updateConfidence(questions[idx].id, confidence); state.recordActivity(); render(); }
+      if (e.key === '2') { confidence = 'ragu'; state.updateConfidence(questions[idx].id, confidence); state.recordActivity(); render(); }
+      if (e.key === '3') { confidence = 'tebak'; state.updateConfidence(questions[idx].id, confidence); state.recordActivity(); render(); }
     }
   };
   window.addEventListener('keydown', keyHandler);
