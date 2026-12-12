@@ -1,4 +1,4 @@
-// screens/landing.js: 100% True Brilliant.org Landing Page for OdooPro
+// screens/landing.js: 100% True Brilliant.org Halaman Utama for OdooPro
 import { TOPICS, QUESTIONS } from '../data.js';
 
 export function renderLanding(container) {
@@ -20,7 +20,7 @@ export function renderLanding(container) {
             <a href="#exam" class="brilliant-nav-link">Simulator Ujian</a>
             <a href="#tutor-section" class="brilliant-nav-link">AI Tutor</a>
             <a href="#audiobook" class="brilliant-nav-link">Audiobook (300 Soal)</a>
-            <a href="#dashboard" class="brilliant-nav-link">Dashboard Siswa</a>
+            <a href="#dashboard" class="brilliant-nav-link">Beranda Siswa</a>
           </div>
 
           <div class="brilliant-nav-actions">
@@ -60,7 +60,7 @@ export function renderLanding(container) {
             </div>
 
             <div class="brilliant-hero-guarantees">
-              <span>✓ 300 Soal Pearson VUE</span>
+              <span>✓ 300 Soal Latihan</span>
               <span>·</span>
               <span>✓ Umpan Balik Instan</span>
               <span>·</span>
@@ -173,7 +173,7 @@ export function renderLanding(container) {
             <div class="tutor-icon-box">🎯</div>
             <h3 class="tutor-card-title">Diagnosis Kesiapan Ujian</h3>
             <p class="tutor-card-desc">
-              Algoritma mengevaluasi akurasi di setiap topik sehingga Anda tahu persis kapan siap mendaftar ujian sertifikasi Pearson VUE resmi (≥70%).
+              Algoritma mengevaluasi akurasi di setiap topik sehingga kamu tahu topik mana yang masih perlu dilatih (target ≥70%).
             </p>
           </div>
         </div>
@@ -258,7 +258,7 @@ export function renderLanding(container) {
 
         <div class="testi-cards-grid">
           <div class="testi-card">
-            <p class="testi-quote">“Format soal interaktif OdooPro sangat mirip dengan ujian sertifikasi resmi Pearson VUE. Saya lulus Odoo 19 dengan skor 86% pada kesempatan pertama.”</p>
+            <p class="testi-quote">“Latihan per topik dengan penjelasan dan audio, dibuat untuk persiapan sertifikasi Odoo 19.”</p>
             <div class="testi-author">
               <div class="testi-name">Budi Santoso</div>
               <div class="testi-role">Senior ERP Consultant · Jakarta</div>
@@ -272,7 +272,7 @@ export function renderLanding(container) {
             </div>
           </div>
           <div class="testi-card">
-            <p class="testi-quote">“Fitur Audiobook Studio sangat membantu saat sedang macet di jalan. Konsep ORM dan workflow Odoo jadi nempel permanen di kepala.”</p>
+            <p class="testi-quote">“Fitur Audio sangat membantu saat sedang macet di jalan. Konsep ORM dan workflow Odoo jadi nempel permanen di kepala.”</p>
             <div class="testi-author">
               <div class="testi-name">David Pratama</div>
               <div class="testi-role">Odoo Technical Developer · Bandung</div>
@@ -286,7 +286,7 @@ export function renderLanding(container) {
         <div class="brilliant-closing-card">
           <div class="closing-card-left">
             <h2 class="closing-title">Tutor terbaik yang pernah Anda miliki sudah ada di sini.</h2>
-            <p class="closing-sub">Bergabunglah dengan ribuan profesional yang lulus sertifikasi Odoo resmi dengan rasa percaya diri penuh.</p>
+            <p class="closing-sub">Latihan sedikit demi sedikit, konsisten tiap hari.</p>
           </div>
           <div class="closing-card-right">
             <a href="#dashboard" class="closing-cta-btn">Mulai Belajar Sekarang →</a>
@@ -303,8 +303,8 @@ export function renderLanding(container) {
           </div>
           <div class="footer-links">
             <a href="#dashboard">Workspace</a>
-            <a href="#topics">Learning Paths</a>
-            <a href="#exam">Practice Exams</a>
+            <a href="#topics">Latihans</a>
+            <a href="#exam">Simulasi Ujian</a>
             <a href="#audiobook">Audio Studio</a>
           </div>
         </div>

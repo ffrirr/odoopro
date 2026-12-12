@@ -202,7 +202,7 @@ export function renderAudiobook(container, initialTopicId = 'all', initialQuesti
                 <div class="takeaways-title">💡 Cheat Sheet Vokal Penjelasan</div>
                 <ul class="takeaways-points">
                   <li>Vokal <strong>Gadis Neural</strong> menjelaskan alur konsep bahasa Indonesia natural & ramah.</li>
-                  <li>Vokal <strong>Jenny Neural</strong> membacakan soal resmi bahasa Inggris Pearson VUE.</li>
+                  <li>Vokal <strong>Jenny Neural</strong> membacakan soal latihan bahasa Inggris bergaya ujian sertifikasi.</li>
                   <li>Lakukan simulasi kuis segera setelah mendengarkan untuk retensi 3.2x lipat.</li>
                 </ul>
               </div>

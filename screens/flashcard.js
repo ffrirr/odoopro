@@ -1,4 +1,4 @@
-// screens/flashcard.js: 3D Interactive Flashcards with Spaced Repetition (Mobile & Desktop Widescreen)
+// screens/flashcard.js: 3D Interactive Kartu Hafalan with Spaced Repetition (Mobile & Desktop Widescreen)
 import { QUESTIONS, TOPICS } from '../data.js';
 import { state, showToast } from '../app.js';
 import { audioPlayer } from './audio_player.js';
@@ -45,7 +45,7 @@ export function renderFlashcards(container, topicId) {
         <!-- Top Breadcrumbs & Header -->
         <div class="fc-desktop-header">
           <div class="fc-breadcrumb">
-            <span>Flashcards</span>
+            <span>Kartu Hafalan</span>
             <span class="sep">›</span>
             <span>Spaced Repetition</span>
             <span class="sep">›</span>
@@ -53,7 +53,7 @@ export function renderFlashcards(container, topicId) {
           </div>
           <div class="fc-title-row">
             <div>
-              <h1 class="fc-main-title">Odoo 19 Key Concepts Flashcards</h1>
+              <h1 class="fc-main-title">Kartu Hafalan Konsep Kunci Odoo 19</h1>
               <div class="fc-subtitle">
                 <span class="fc-clock-icon">🕒</span> Kartu ${idx + 1} dari ${total} dijadwalkan
               </div>
@@ -209,7 +209,7 @@ export function renderFlashcards(container, topicId) {
             </div>
           </div>
 
-          <!-- Desktop Right Panel: SRS Mastery & Deck Switcher -->
+          <!-- Desktop Right Panel: SRS Progres & Deck Switcher -->
           <div class="fc-sidebar-col">
             <!-- Memory Retention Curve Widget -->
             <div class="fc-retention-card">

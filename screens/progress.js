@@ -1,4 +1,4 @@
-// screens/progress.js: Detailed Mastery Analytics, 12-Week Heatmap & Question Bank Explorer
+// screens/progress.js: Detailed Progres Statistik, 12-Week Heatmap & Question Bank Explorer
 import { QUESTIONS, TOPICS } from '../data.js';
 import { state, showToast } from '../app.js';
 
@@ -69,11 +69,11 @@ export function renderProgress(container) {
 
     container.innerHTML = `
       <div class="app-container progress-desktop-wrapper">
-        <!-- Analytics Header -->
+        <!-- Statistik Header -->
         <div class="analytics-header">
           <div class="analytics-title-group">
-            <h1 class="analytics-main-title">Analytics & Certification Readiness</h1>
-            <p class="analytics-subtitle">Real-time performance analytics & Pearson VUE readiness prediction</p>
+            <h1 class="analytics-main-title">Statistik & Certification Readiness</h1>
+            <p class="analytics-subtitle">Progres latihan dan kesiapanmu</p>
           </div>
           <div class="analytics-header-actions">
             <select class="analytics-select-range" aria-label="Rentang Waktu">
@@ -91,7 +91,7 @@ export function renderProgress(container) {
         <div class="analytics-kpi-grid">
           <div class="kpi-panel">
             <div class="kpi-panel-top">
-              <span class="kpi-panel-label">Predicted Exam Score</span>
+              <span class="kpi-panel-label">Perkiraan Skor</span>
               <span class="kpi-icon-trend" style="color:#10B981;">↗</span>
             </div>
             <div class="kpi-panel-val">${predictedScore}%</div>
@@ -100,7 +100,7 @@ export function renderProgress(container) {
 
           <div class="kpi-panel">
             <div class="kpi-panel-top">
-              <span class="kpi-panel-label">Active Streak</span>
+              <span class="kpi-panel-label">Hari Beruntun</span>
               <span class="kpi-icon-trend" style="color:#F59E0B;">🔥</span>
             </div>
             <div class="kpi-panel-val">14 Hari</div>
@@ -109,7 +109,7 @@ export function renderProgress(container) {
 
           <div class="kpi-panel">
             <div class="kpi-panel-top">
-              <span class="kpi-panel-label">Total Questions</span>
+              <span class="kpi-panel-label">Total Soal</span>
               <span class="kpi-icon-trend" style="color:#00D2D3;">✓</span>
             </div>
             <div class="kpi-panel-val">${QUESTIONS.length}</div>

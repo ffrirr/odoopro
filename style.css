@@ -9395,3 +9395,23 @@ body.landing-mode .main-content-wrap {
   font-size: 0.95rem;
   line-height: 1.5;
 }
+
+/* ─── One visual language: neutral surfaces, single green accent ─── */
+.bento-badge, .bento-badge-cyan, .bento-badge-aubergine, .bento-badge-amber,
+.brilliant-badge, .topic-pill, .card-status-pill {
+  background: var(--color-paper-1, #F8F8F8) !important;
+  border: 1px solid var(--color-border) !important;
+  color: var(--color-ink-3) !important;
+  box-shadow: none !important;
+}
+.bento-hero-card, .bento-card, .curriculum-card {
+  background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+.bento-progress-fill, .progress-fill {
+  background: var(--color-accent, #29CC57) !important;
+}
+.bento-btn-primary, .btn-primary {
+  background: var(--color-accent, #29CC57);
+  box-shadow: none;
+}

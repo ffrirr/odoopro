@@ -22,7 +22,7 @@ export function renderTopics(container) {
     // Filter topics
     let filteredTopics = TOPICS.filter(t => {
       const info = domainWeights[t.id] || { weight: 10, tags: [] };
-      const m = state.getTopicMastery(t.id);
+      const m = state.getTopicProgres(t.id);
 
       if (activeFilter === 'high' && info.weight < 20) return false;
       if (activeFilter === 'review' && m.pct >= 70 && m.attempted > 0) return false;
@@ -42,8 +42,8 @@ export function renderTopics(container) {
         <!-- Blueprint Header -->
         <div class="topics-header">
           <div class="topics-title-area">
-            <h1 class="topics-main-title">Odoo 19 Certification Curriculum</h1>
-            <p class="topics-subtitle">Cakupan Blueprint Ujian Resmi Pearson VUE Odoo 19 Functional</p>
+            <h1 class="topics-main-title">Kurikulum Latihan Odoo 19</h1>
+            <p class="topics-subtitle">Topik latihan sertifikasi Odoo 19 Functional</p>
           </div>
 
           <div class="topics-header-toolbar">
@@ -64,7 +64,7 @@ export function renderTopics(container) {
         <div class="topics-hero-bar">
           <div class="hero-progress-block">
             <div class="hero-prog-label-row">
-              <span class="hero-prog-title">Overall Curriculum Progress</span>
+              <span class="hero-prog-title">Progres Keseluruhan</span>
               <span class="hero-prog-pct">${overallPct}%</span>
             </div>
             <div class="progress-track" style="height:8px;background:rgba(255,255,255,0.06);margin-top:6px;">
@@ -77,7 +77,7 @@ export function renderTopics(container) {
             <div class="metric-icon-wrap" style="color:#00D2D3;">🎯</div>
             <div class="metric-info">
               <div class="metric-num">${stats.correct}/${QUESTIONS.length}</div>
-              <div class="metric-sub">Questions Mastered</div>
+              <div class="metric-sub">Soal Dikuasai</div>
             </div>
           </div>
 
@@ -93,7 +93,7 @@ export function renderTopics(container) {
         <!-- 3x2 Grid of Rich Module Cards -->
         <div class="curriculum-grid-3x2">
           ${filteredTopics.map(t => {
-            const m = state.getTopicMastery(t.id);
+            const m = state.getTopicProgres(t.id);
             const info = domainWeights[t.id] || { weight: 15, audio: 5, flashcards: 10, tags: ['General'], icon: '📋' };
             const effectivePct = m.completion ?? 0;
             const isWeak = effectivePct < 60;
@@ -106,10 +106,10 @@ export function renderTopics(container) {
                     <span class="card-domain-icon">${info.icon}</span>
                     <div>
                       <h3 class="card-title">${t.nama}</h3>
-                      <div class="card-weight-tag">${info.weight}% exam weight</div>
+                      <div class="card-weight-tag">${info.weight}% bobot topik</div>
                     </div>
                   </div>
-                  ${isWeak ? '<span class="card-status-pill weak">Needs Focus</span>' : '<span class="card-status-pill on-track">On Track</span>'}
+                  ${isWeak ? '<span class="card-status-pill weak">Perlu Fokus</span>' : '<span class="card-status-pill on-track">Aman</span>'}
                 </div>
 
                 <!-- Sub-topic pills -->
@@ -117,7 +117,7 @@ export function renderTopics(container) {
                   ${info.tags.map(tag => `<span class="card-subtopic-tag">${tag}</span>`).join('')}
                 </div>
 
-                <!-- Mastery Bar -->
+                <!-- Progres Bar -->
                 <div class="card-mastery-block">
                   <div class="card-mastery-row">
                     <span class="card-mastery-label">Progres ${m.attempted}/${m.total} soal · akurasi ${m.pct}%</span>

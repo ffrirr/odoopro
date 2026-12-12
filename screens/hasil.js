@@ -36,7 +36,7 @@ export function renderHasil(container, params) {
       <!-- Breadcrumb & Top Action Header -->
       <div class="hasil-header">
         <div class="hasil-breadcrumb">
-          <span>Practice Exams</span>
+          <span>Simulasi Ujian</span>
           <span class="sep">›</span>
           <span>Mock Exam 05</span>
           <span class="sep">›</span>
@@ -87,7 +87,7 @@ export function renderHasil(container, params) {
               ↗ +8% vs simulasi sebelumnya
             </div>
             <div class="hasil-score-note">
-              Standar kelulusan Pearson VUE Odoo 19 adalah 70%.
+              Target latihan yang dipakai di sini adalah 70%.
             </div>
           </div>
         </div>
@@ -102,7 +102,7 @@ export function renderHasil(container, params) {
 
         <div class="hasil-kpi-card">
           <div class="kpi-icon-wrap" style="color:#10B981;">🛡️</div>
-          <div class="kpi-label">Pearson VUE Readiness</div>
+          <div class="kpi-label">Kesiapan Latihan</div>
           <div class="kpi-val">74%</div>
           <div class="kpi-sub">Tingkat akurasi simulasi tinggi</div>
         </div>
@@ -115,14 +115,14 @@ export function renderHasil(container, params) {
         </div>
       </div>
 
-      <!-- Main Two-Column Body: Domain Mastery + Mistake Recovery -->
+      <!-- Main Two-Column Body: Domain Progres + Mistake Recovery -->
       <div class="hasil-body-split">
-        <!-- Left: Domain Mastery Breakdown -->
+        <!-- Left: Domain Progres Breakdown -->
         <div class="hasil-col-breakdown">
           <div class="hasil-card-container">
             <div class="hasil-card-header">
               <div>
-                <h2 class="hasil-card-title">Domain Mastery Breakdown</h2>
+                <h2 class="hasil-card-title">Domain Progres Breakdown</h2>
                 <div class="hasil-card-sub">Akurasi per modul fungsional · 60 soal</div>
               </div>
               <span class="hasil-tag-sub">vs Mock 04</span>

@@ -26,7 +26,7 @@ export function renderDashboard(container) {
 
   // Priority modules with mastery status
   const priorityTopics = TOPICS.slice(0, 4).map(t => {
-    const m = state.getTopicMastery(t.id);
+    const m = state.getTopicProgres(t.id);
     const pct = m.pct || 0;
     let badgeText = 'In Progress';
     let badgeClass = 'badge-progress';
@@ -34,7 +34,7 @@ export function renderDashboard(container) {
       badgeText = 'Mastered';
       badgeClass = 'badge-mastered';
     } else if (pct > 0 && pct < 60) {
-      badgeText = 'Needs Focus';
+      badgeText = 'Perlu Fokus';
       badgeClass = 'badge-warning';
     }
     return { ...t, ...m, pct, badgeText, badgeClass };
@@ -49,16 +49,16 @@ export function renderDashboard(container) {
       <header class="bento-header" aria-label="Profil Pengguna">
         <div class="bento-greeting-wrap">
           <h1 class="bento-greeting-title">Hai Feri 👋</h1>
-          <div class="bento-greeting-sub">Odoo 19 Functional Consultant Mastery</div>
+          <div class="bento-greeting-sub">Persiapan Sertifikasi Odoo 19 Functional</div>
         </div>
         <div class="bento-header-badges">
           <div class="bento-streak-pill" title="Konsistensi Belajar">
             <span class="bento-streak-fire">🔥</span>
-            <span class="bento-streak-days">${streak} hari streak</span>
+            <span class="bento-streak-days">${streak} hari beruntun</span>
           </div>
           <div class="bento-exam-pill">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            <span>Pearson VUE: 21 hari lagi</span>
+            <span>Target ujian belum diatur</span>
           </div>
         </div>
       </header>
@@ -70,8 +70,8 @@ export function renderDashboard(container) {
         <article class="bento-card bento-hero-card span-3" aria-label="Hero Sertifikasi">
           <div class="bento-card-accent-top"></div>
           <div class="bento-hero-badge-row">
-            <span class="bento-badge bento-badge-cyan">🎯 100% EXAM ALIGNED</span>
-            <span class="bento-badge bento-badge-aubergine">OFFICIAL PREP</span>
+            <span class="bento-badge bento-badge-cyan">SESUAI TOPIK UJIAN</span>
+            <span class="bento-badge bento-badge-aubergine">LATIHAN MANDIRI</span>
           </div>
           <h2 class="bento-hero-headline">Kuasai Seluruh Skenario Fungsional Odoo 19</h2>
           <p class="bento-hero-desc">
@@ -81,11 +81,11 @@ export function renderDashboard(container) {
           <div class="bento-hero-pills-row">
             <div class="bento-stat-chip">
               <span class="chip-val">${totalQuestions} Soal</span>
-              <span class="chip-lbl">Bank Terverifikasi</span>
+              <span class="chip-lbl">Bank Soal Latihan</span>
             </div>
             <div class="bento-stat-chip">
               <span class="chip-val">70% Skor</span>
-              <span class="chip-lbl">Ambang Lulus Resmi</span>
+              <span class="chip-lbl">Target Skor Latihan</span>
             </div>
             <div class="bento-stat-chip">
               <span class="chip-val">6 Modul</span>
@@ -95,7 +95,7 @@ export function renderDashboard(container) {
 
           <div class="bento-hero-ctas">
             <a href="#exam-play?mode=standard" class="bento-btn bento-btn-primary" aria-label="Mulai simulasi tryout">
-              <span>⚡ Simulasi Ujian Cepat</span>
+              <span>Simulasi Ujian Cepat</span>
             </a>
             <a href="#quiz-${activeTopic.id}" class="bento-btn bento-btn-secondary" aria-label="Lanjut belajar modul ${activeTopic.nama}">
               <span>Lanjut: ${activeTopic.nama} →</span>
@@ -105,12 +105,12 @@ export function renderDashboard(container) {
 
         <!-- CARD 2: Readiness Radar (Span 1) -->
         <article class="bento-card bento-readiness-card span-1" aria-label="Indeks Kesiapan">
-          <div class="bento-card-label">INDEX KESIAPAN RIIL</div>
+          <div class="bento-card-label">INDEKS KESIAPAN</div>
           <div class="bento-readiness-score-row">
             <div class="bento-big-score">${readiness}%</div>
             <div class="bento-score-meta">
               <span class="bento-score-tag ${readiness >= 70 ? 'text-success' : 'text-cyan'}">
-                ${readiness >= 70 ? 'SIAP UJIAN ✅' : 'MENUJU SIAP 🎯'}
+                ${readiness >= 70 ? 'SIAP UJIAN' : 'MENUJU SIAP'}
               </span>
               <span class="bento-score-target">Ambang: 70%</span>
             </div>
@@ -124,28 +124,28 @@ export function renderDashboard(container) {
           </div>
 
           <div class="bento-countdown-box">
-            <div class="bento-cd-title">Voucher Pearson VUE Terjadwal</div>
-            <div class="bento-cd-days">⏱️ Sisa 21 Hari Lagi Menuju Ujian</div>
-            <div class="bento-cd-trend text-success">+5% akurasi dari evaluasi tryout</div>
+            <div class="bento-cd-title">Jadwal Ujian</div>
+            <div class="bento-cd-days">Belum ada tanggal ujian yang diatur</div>
+            <div class="bento-cd-trend text-success">Atur tanggalnya biar countdown-nya nyata</div>
           </div>
         </article>
 
         <!-- CARD 3: Spaced Repetition SM-2 (Span 1) -->
         <article class="bento-card bento-sm2-card span-1" aria-label="Spaced Repetition">
           <div class="bento-card-badge-row">
-            <span class="bento-badge bento-badge-amber">SPACED REPETITION SM-2</span>
+            <span class="bento-badge bento-badge-amber">PENGULANGAN BERJADWAL</span>
           </div>
-          <div class="bento-card-val text-warning">${dueReviews.length} Kartu Due</div>
+          <div class="bento-card-val text-warning">${dueReviews.length} Kartu Jatuh Tempo</div>
           <p class="bento-card-desc">
-            Algoritma SuperMemo SM-2 melacak daya ingat dan menjadwalkan review adaptif tepat sebelum materi terlupakan.
+            Jadwal pengulangan menyesuaikan jawabanmu, jadi materi yang belum kuat muncul lagi lebih cepat.
           </p>
           <a href="#flashcards" class="bento-card-link text-warning" aria-label="Mulai sesi drill flashcard">
-            <span>Mulai Sesi Drill 5 Menit →</span>
+            <span>Mulai Pengulangan 5 Menit →</span>
           </a>
         </article>
 
-        <!-- CARD 4: Audiobook Studio (Span 1) -->
-        <article class="bento-card bento-audio-card span-1" aria-label="Audiobook Studio">
+        <!-- CARD 4: Audio (Span 1) -->
+        <article class="bento-card bento-audio-card span-1" aria-label="Audio">
           <div class="bento-card-badge-row">
             <span class="bento-badge bento-badge-cyan">AUDIOBOOK STUDIO</span>
           </div>
@@ -221,12 +221,12 @@ export function renderDashboard(container) {
           </div>
         </article>
 
-        <!-- CARD 7: 4 Pillars Modules Mastery (Span 2) -->
+        <!-- CARD 7: 4 Pillars Modules Progres (Span 2) -->
         <article class="bento-card bento-modules-card span-2" aria-label="Penguasaan Modul">
           <div class="bento-card-head-between">
             <div>
               <h3 class="bento-card-title">Target Penguasaan 4 Pilar Modul</h3>
-              <div class="bento-card-sub">Bobot penilaian resmi ujian Pearson VUE</div>
+              <div class="bento-card-sub">Bobot topik untuk latihan</div>
             </div>
             <a href="#topics" class="bento-section-link">Semua Modul →</a>
           </div>
@@ -253,9 +253,9 @@ export function renderDashboard(container) {
         <article class="bento-card bento-cta-card span-4" aria-label="Panggilan Aksi">
           <div class="bento-cta-inner">
             <span class="bento-badge bento-badge-cyan">🎯 GARANSI KESIAPAN KELULUSAN 100%</span>
-            <h2 class="bento-cta-title">Mulai Latihan Sekarang & Raih Gelar Konsultan Resmi</h2>
+            <h2 class="bento-cta-title">Mulai Latihan Sekarang</h2>
             <p class="bento-cta-sub">
-              Akses 300 bank soal terverifikasi, simulator ujian Pearson VUE, dan audio modul lengkap.
+              Akses 300 soal latihan, simulator ujian, dan audio penjelasan.
             </p>
             <a href="#exam-play?mode=standard" class="bento-btn bento-btn-primary bento-btn-large" aria-label="Mulai sekarang gratis">
               <span>Mulai Belajar Sekarang (Gratis)</span>
