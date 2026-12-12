@@ -277,7 +277,7 @@ export function renderQuiz(container, topicId) {
       if (selected === q.jawaban) score++;
       // Save immediately on submit; confidence is optional and must not
       // gate whether progress is recorded.
-      state.saveAnswer(q.id, selected === q.jawaban, 'ragu');
+      state.saveAnswer(q.id, selected === q.jawaban, 'yakin');
       state.recordActivity();
       state.updateHeader();
       render();
