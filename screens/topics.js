@@ -22,7 +22,7 @@ export function renderTopics(container) {
     // Filter topics
     let filteredTopics = TOPICS.filter(t => {
       const info = domainWeights[t.id] || { weight: 10, tags: [] };
-      const m = state.getTopicProgres(t.id);
+      const m = state.getTopicMastery(t.id);
 
       if (activeFilter === 'high' && info.weight < 20) return false;
       if (activeFilter === 'review' && m.pct >= 70 && m.attempted > 0) return false;
@@ -93,7 +93,7 @@ export function renderTopics(container) {
         <!-- 3x2 Grid of Rich Module Cards -->
         <div class="curriculum-grid-3x2">
           ${filteredTopics.map(t => {
-            const m = state.getTopicProgres(t.id);
+            const m = state.getTopicMastery(t.id);
             const info = domainWeights[t.id] || { weight: 15, audio: 5, flashcards: 10, tags: ['General'], icon: '📋' };
             const effectivePct = m.completion ?? 0;
             const isWeak = effectivePct < 60;

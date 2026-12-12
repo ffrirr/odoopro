@@ -26,9 +26,9 @@ export function renderDashboard(container) {
 
   // Priority modules with mastery status
   const priorityTopics = TOPICS.slice(0, 4).map(t => {
-    const m = state.getTopicProgres(t.id);
+    const m = state.getTopicMastery(t.id);
     const pct = m.pct || 0;
-    let badgeText = 'In Progress';
+    let badgeText = 'Sedang Berjalan';
     let badgeClass = 'badge-progress';
     if (pct >= 70) {
       badgeText = 'Mastered';
