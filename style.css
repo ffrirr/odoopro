@@ -3857,24 +3857,43 @@ a:hover { color: var(--color-accent-hover); }
 /* Floating Mini Audio Player */
 .audio-mini-player {
   position: fixed;
-  bottom: 64px;
+  bottom: 72px;
   left: 12px;
   right: 12px;
-  max-width: 480px;
+  max-width: 520px;
   margin: 0 auto;
   z-index: 101;
-  background: oklch(14% 0.02 260 / 0.95);
+  background: oklch(14% 0.02 260 / 0.96);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--color-accent-muted);
-  border-radius: var(--radius-full);
-  padding: 8px 14px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  border-radius: 18px;
+  padding: 6px 14px 10px 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: slideUpMini 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (min-width: 1024px) {
+  .audio-mini-player {
+    bottom: 20px;
+    max-width: 560px;
+  }
+}
+.mini-player-seek {
+  width: 100%;
+  height: 4px;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+  margin: 0;
+}
+.mini-player-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  animation: slideUpMini 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  width: 100%;
 }
 @keyframes slideUpMini {
   from { transform: translateY(20px); opacity: 0; }
@@ -3935,6 +3954,17 @@ a:hover { color: var(--color-accent-hover); }
 }
 .mini-player-btn:hover {
   transform: scale(1.1);
+}
+.mini-player-btn.btn-speed {
+  width: auto;
+  padding: 0 9px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--color-ink);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-mono);
 }
 .mini-player-btn.btn-close {
   background: transparent;
@@ -7257,7 +7287,7 @@ a:hover { color: var(--color-accent-hover); }
   max-width: 1440px !important;
   width: 100% !important;
   margin: 0 auto;
-  padding: 20px 24px 80px 24px;
+  padding: 20px 24px 110px 24px;
   box-sizing: border-box;
 }
 
@@ -8398,7 +8428,7 @@ a:hover { color: var(--color-accent-hover); }
 
 @media (max-width: 640px) {
   .app-container.mp3-studio-container {
-    padding: 16px 12px 70px 12px;
+    padding: 16px 12px 148px 12px;
   }
   .mp3-top-nav {
     flex-direction: column;

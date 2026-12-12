@@ -207,34 +207,72 @@ function updateBottomNav(hash) {
 }
 
 // ===== MINI PLAYER SYNC =====
+let miniPlayerDismissed = false;
+let miniDurationText = '0:00';
+let miniCurrentText = '0:00';
+
+function formatMiniTime(seconds) {
+  if (!seconds || isNaN(seconds) || !isFinite(seconds) || seconds < 0) return '0:00';
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+}
+
+function updateMiniPlayerSub(s) {
+  const subEl = document.getElementById('mini-player-sub');
+  if (!subEl || !s.currentQuestion) return;
+  const topicName = s.currentTopic ? s.currentTopic.nama : '';
+  const timeStr = `${miniCurrentText} / ${miniDurationText}`;
+  subEl.textContent = topicName ? `${topicName} · ${timeStr}` : timeStr;
+}
+
 function updateMiniPlayer() {
   const mini = document.getElementById('audio-mini-player');
   if (!mini) return;
   const hash = window.location.hash || '';
+  const isLanding = hash === '#landing' || hash === '' || hash === '#';
   const isAudioScreen = hash.startsWith('#audiobook');
   const s = audioPlayer.getState();
 
-  if (s.isPlaying && !isAudioScreen && s.currentQuestion) {
+  if (isLanding || !s.currentQuestion) {
+    mini.style.display = 'none';
+    return;
+  }
+
+  const shouldShow = isAudioScreen || s.isPlaying || (!miniPlayerDismissed && mini.style.display === 'flex');
+
+  if (shouldShow) {
     mini.style.display = 'flex';
     const titleEl = document.getElementById('mini-player-title');
-    const subEl = document.getElementById('mini-player-sub');
     const toggleBtn = document.getElementById('mini-player-toggle');
+    const speedBtn = document.getElementById('mini-player-speed');
+    const closeBtn = document.getElementById('mini-player-close');
+    const pulseDot = mini.querySelector('.pulse-dot');
 
-    if (titleEl) titleEl.textContent = `Soal #${s.currentQuestion.id}`;
-    if (subEl) subEl.textContent = `${s.currentTopic ? s.currentTopic.nama : ''} · ${s.currentQuestion.soal.slice(0, 40)}…`;
+    if (titleEl) titleEl.textContent = `Soal #${s.currentQuestion.id} · ${s.currentQuestion.soal.slice(0, 36)}…`;
+    updateMiniPlayerSub(s);
+
+    if (pulseDot) {
+      pulseDot.classList.toggle('playing', !!s.isPlaying);
+    }
+
+    if (speedBtn) {
+      const rate = s.playbackRate || 1.0;
+      speedBtn.textContent = Number.isInteger(rate) ? `${rate}.0x` : `${rate}x`;
+    }
+
+    if (closeBtn) {
+      closeBtn.style.display = isAudioScreen ? 'none' : 'flex';
+    }
+
     if (toggleBtn) {
-      toggleBtn.innerHTML = `
+      toggleBtn.innerHTML = s.isPlaying ? `
         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
           <rect x="6" y="4" width="4" height="16" rx="1"></rect>
           <rect x="14" y="4" width="4" height="16" rx="1"></rect>
         </svg>
-      `;
-    }
-  } else if (!s.isPlaying && !isAudioScreen && s.currentQuestion && mini.style.display === 'flex') {
-    const toggleBtn = document.getElementById('mini-player-toggle');
-    if (toggleBtn) {
-      toggleBtn.innerHTML = `
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+      ` : `
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" style="margin-left:2px;">
           <polygon points="5 3 19 12 5 21 5 3"></polygon>
         </svg>
       `;
@@ -250,16 +288,52 @@ function initMiniPlayer() {
   const miniClose = document.getElementById('mini-player-close');
   const miniPrev = document.getElementById('mini-player-prev');
   const miniNext = document.getElementById('mini-player-next');
+  const miniSpeed = document.getElementById('mini-player-speed');
+  const miniSeek = document.getElementById('mini-player-seek');
 
   if (miniInfo) {
     miniInfo.addEventListener('click', () => {
-      window.location.hash = '#audiobook';
+      if (!window.location.hash.startsWith('#audiobook')) {
+        window.location.hash = '#audiobook';
+      }
+    });
+  }
+
+  if (miniSpeed) {
+    miniSpeed.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const speeds = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
+      const cur = audioPlayer.playbackRate || 1.0;
+      const nextIdx = (speeds.indexOf(cur) + 1) % speeds.length;
+      audioPlayer.setPlaybackRate(speeds[nextIdx]);
+      updateMiniPlayer();
+    });
+  }
+
+  if (miniSeek) {
+    miniSeek.addEventListener('input', (e) => {
+      e.stopPropagation();
+      const pct = parseFloat(e.target.value);
+      const dur = audioPlayer.audio?.duration || 0;
+      if (dur) {
+        miniCurrentText = formatMiniTime((pct / 100) * dur);
+        updateMiniPlayerSub(audioPlayer.getState());
+      }
+    });
+    miniSeek.addEventListener('change', (e) => {
+      e.stopPropagation();
+      const pct = parseFloat(e.target.value);
+      const dur = audioPlayer.audio?.duration || 0;
+      if (dur) {
+        audioPlayer.seek((pct / 100) * dur);
+      }
     });
   }
 
   if (miniPrev) {
     miniPrev.addEventListener('click', (e) => {
       e.stopPropagation();
+      miniPlayerDismissed = false;
       audioPlayer.prev();
     });
   }
@@ -267,6 +341,7 @@ function initMiniPlayer() {
   if (miniToggle) {
     miniToggle.addEventListener('click', (e) => {
       e.stopPropagation();
+      miniPlayerDismissed = false;
       audioPlayer.togglePlay();
     });
   }
@@ -274,6 +349,7 @@ function initMiniPlayer() {
   if (miniNext) {
     miniNext.addEventListener('click', (e) => {
       e.stopPropagation();
+      miniPlayerDismissed = false;
       audioPlayer.next();
     });
   }
@@ -281,15 +357,39 @@ function initMiniPlayer() {
   if (miniClose) {
     miniClose.addEventListener('click', (e) => {
       e.stopPropagation();
+      miniPlayerDismissed = true;
       if (audioPlayer.isPlaying) audioPlayer.togglePlay();
       const mini = document.getElementById('audio-mini-player');
       if (mini) mini.style.display = 'none';
     });
   }
 
-  audioPlayer.on('play', updateMiniPlayer);
+  audioPlayer.on('play', () => {
+    miniPlayerDismissed = false;
+    updateMiniPlayer();
+  });
   audioPlayer.on('pause', updateMiniPlayer);
-  audioPlayer.on('change', updateMiniPlayer);
+  audioPlayer.on('change', () => {
+    miniPlayerDismissed = false;
+    const seekEl = document.getElementById('mini-player-seek');
+    if (seekEl && document.activeElement !== seekEl) {
+      const dur = audioPlayer.audio?.duration || 0;
+      const cur = audioPlayer.audio?.currentTime || 0;
+      miniCurrentText = formatMiniTime(cur);
+      miniDurationText = formatMiniTime(dur);
+      seekEl.value = dur ? (cur / dur) * 100 : 0;
+    }
+    updateMiniPlayer();
+  });
+  audioPlayer.on('timeupdate', (data) => {
+    const seekEl = document.getElementById('mini-player-seek');
+    if (seekEl && document.activeElement !== seekEl) {
+      seekEl.value = data.percent || 0;
+    }
+    miniCurrentText = formatMiniTime(data.currentTime);
+    if (data.duration) miniDurationText = formatMiniTime(data.duration);
+    updateMiniPlayerSub(audioPlayer.getState());
+  });
 }
 
 function router() {
