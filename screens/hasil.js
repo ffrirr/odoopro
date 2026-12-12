@@ -2,18 +2,21 @@
 import { TOPICS, QUESTIONS } from '../data.js';
 
 export function renderHasil(container, params) {
-  const mode = params.get('mode') || 'Practice Exam';
-  const score = parseInt(params.get('score') || '49', 10);
-  const total = parseInt(params.get('total') || '60', 10);
-  const pct = total > 0 ? Math.round((score / total) * 100) : parseInt(params.get('pct') || '82', 10);
+  let last = null;
+  try { last = JSON.parse(sessionStorage.getItem('odoopro_last_result') || 'null'); } catch (e) {}
+  const mode = params.get('mode') || last?.mode || 'Practice Exam';
+  const score = parseInt(params.get('score') ?? last?.score ?? '0', 10);
+  const points = last?.points ?? score;
+  const wrong = last?.wrong ?? 0;
+  const skippedCount = last?.skipped ?? 0;
+  const total = parseInt(params.get('total') ?? last?.total ?? '0', 10);
+  const pct = last?.pct ?? (total > 0 ? Math.round((points / total) * 1000) / 10 : 0);
   
-  let breakdown = null;
+  let breakdown = last?.topicScores || null;
   try {
     const raw = params.get('breakdown');
     if (raw) breakdown = JSON.parse(raw);
-  } catch (e) {
-    breakdown = null;
-  }
+  } catch (e) {}
 
   // Fallback realistic topic distribution if none passed
   if (!breakdown || Object.keys(breakdown).length === 0) {
@@ -81,13 +84,13 @@ export function renderHasil(container, params) {
               ${isPassed ? '✓ PASSED' : '✕ NEEDS PRACTICE'}
             </div>
             <div class="hasil-score-counts">
-              ${score}/${total} benar
+              ${points} poin dari ${total} · ${score} benar · ${wrong} salah · ${skippedCount} dilewati
             </div>
             <div class="hasil-score-diff">
               ↗ +8% vs simulasi sebelumnya
             </div>
             <div class="hasil-score-note">
-              Target latihan yang dipakai di sini adalah 70%.
+              Aturan poin resmi: benar +1, salah -0,5, dilewati 0. Lulus minimal 70%.
             </div>
           </div>
         </div>

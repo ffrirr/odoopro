@@ -347,7 +347,10 @@ export function renderExamQuiz(container, params) {
   let idx = 0;
   let selected = null;
   let submitted = false;
-  let score = 0;
+  let score = 0; // correct count
+  let points = 0; // official: +1 correct, -0.5 wrong, 0 unanswered
+  let wrong = 0;
+  let skipped = 0;
   let answers = [];
   let confidence = null;
 
@@ -384,9 +387,9 @@ export function renderExamQuiz(container, params) {
     if (timerInterval) clearInterval(timerInterval);
     if (keyHandler) { window.removeEventListener('keydown', keyHandler); keyHandler = null; }
 
-    const pct = Math.round((score / total) * 100);
+    const pct = Math.round((points / total) * 1000) / 10;
     const modeName = preset ? preset.nama : `Custom (${total} Soal)`;
-    state.addHistory({ mode: modeName, score, total, pct });
+    state.addHistory({ mode: modeName, score, points, wrong, skipped, total, pct });
     state.updateHeader();
 
     // Build topic breakdown
@@ -401,6 +404,9 @@ export function renderExamQuiz(container, params) {
     sessionStorage.setItem('odoopro_last_result', JSON.stringify({
       mode: modeName,
       score,
+      points,
+      wrong,
+      skipped,
       total,
       pct,
       passed,
@@ -422,7 +428,7 @@ export function renderExamQuiz(container, params) {
         <div class="quiz-header">
           <div>
             <div class="quiz-topic-label">${topicName}</div>
-            <div class="quiz-meta">Soal ${idx + 1} / ${total} · Skor: ${score}</div>
+            <div class="quiz-meta">Soal ${idx + 1} / ${total} · Poin: ${points}</div>
           </div>
           ${hasTimer ? `
             <div class="quiz-timer ${timerSeconds <= 300 ? 'danger' : ''}">
@@ -458,7 +464,7 @@ export function renderExamQuiz(container, params) {
 
         ${submitted ? `
           <div class="feedback-card ${selected === q.jawaban ? 'correct' : 'wrong'}">
-            <div class="feedback-title">${selected === q.jawaban ? 'Jawaban Tepat' : 'Jawaban Kurang Tepat'}</div>
+            <div class="feedback-title">${selected === null ? 'Dilewati (0 poin)' : selected === q.jawaban ? 'Jawaban Tepat (+1 poin)' : 'Jawaban Kurang Tepat (-0,5 poin)'}</div>
             ${q.penjelasan ? `<div class="feedback-text">${q.penjelasan}</div>` : ''}
             
             ${q.referensi ? `
@@ -494,6 +500,7 @@ export function renderExamQuiz(container, params) {
         <div class="action-bar">
           <span class="hint">1-${q.pilihan.length} pilih · Enter lanjut</span>
           ${!submitted ? `
+            <button id="btn-skip" class="btn btn-secondary">Tidak tahu</button>
             <button id="btn-submit" class="btn btn-primary" ${selected === null ? 'disabled' : ''}>Periksa</button>
           ` : `
             <button id="btn-next" class="btn btn-primary">${idx + 1 < total ? 'Lanjut' : 'Lihat Hasil'}</button>
@@ -511,7 +518,7 @@ export function renderExamQuiz(container, params) {
       if (selected === null) return;
       submitted = true;
       const isCorrect = selected === pool[idx].jawaban;
-      if (isCorrect) score++;
+      if (isCorrect) { score++; points += 1; } else { wrong++; points -= 0.5; }
       answers.push({ qId: pool[idx].id, topic: pool[idx].topic, isCorrect, selected });
       confidence = isCorrect ? 'yakin' : 'ragu';
       state.saveAnswer(pool[idx].id, isCorrect, confidence);
@@ -526,6 +533,15 @@ export function renderExamQuiz(container, params) {
         state.saveAnswer(pool[idx].id, isCorrect, confidence);
         render();
       });
+    });
+
+    container.querySelector('#btn-skip')?.addEventListener('click', () => {
+      if (submitted) return;
+      submitted = true;
+      skipped++;
+      selected = null;
+      answers.push({ qId: pool[idx].id, topic: pool[idx].topic, isCorrect: false, selected: null, skipped: true });
+      render();
     });
 
     container.querySelector('#btn-next')?.addEventListener('click', () => {
