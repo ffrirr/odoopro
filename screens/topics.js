@@ -131,8 +131,8 @@ export function renderTopics(container) {
                 <!-- Footer details + CTA button -->
                 <div class="card-footer-row">
                   <div class="card-resources">
-                    <span title="Audio materi">🎧 ${info.audio} audio</span>
-                    <span title="Flashcard">🗂️ ${info.flashcards} kartu</span>
+                    <span title="Audio materi">🎧 ${m.total} audio</span>
+                    <span title="Flashcard">🗂️ ${m.total} kartu</span>
                   </div>
                   <a href="#quiz-${t.id}" class="card-btn-action">
                     <span>${effectivePct >= 70 ? 'Review' : 'Lanjut'}</span>
