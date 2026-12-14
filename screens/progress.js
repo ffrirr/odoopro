@@ -31,8 +31,10 @@ export function renderProgress(container) {
       }
     });
 
-    const readinessPct = Math.round((masteredCount / QUESTIONS.length) * 100);
-    const predictedScore = Math.min(95, Math.max(55, Math.round(58 + (masteredCount / QUESTIONS.length) * 35)));
+    const attemptedCount = QUESTIONS.length - unattemptedCount;
+    const correctCount = QUESTIONS.filter(q => allState[q.id]?.status === 'correct').length;
+    const accuracyPct = attemptedCount > 0 ? Math.round((correctCount / attemptedCount) * 100) : 0;
+    const streakDays = state.getStreak();
 
     // Filter questions list
     const filteredQuestions = QUESTIONS.filter(q => {
@@ -58,21 +60,13 @@ export function renderProgress(container) {
       return true;
     });
 
-    // Mock scores progression data
-    const mockScores = [
-      { name: 'Mock 1', score: 58, x: 40, y: 110 },
-      { name: 'Mock 2', score: 64, x: 160, y: 92 },
-      { name: 'Mock 3', score: 69, x: 280, y: 78 },
-      { name: 'Mock 4', score: 74, x: 400, y: 64 },
-      { name: 'Mock 5', score: 82, x: 520, y: 40 }
-    ];
 
     container.innerHTML = `
       <div class="app-container progress-desktop-wrapper">
         <!-- Statistik Header -->
         <div class="analytics-header">
           <div class="analytics-title-group">
-            <h1 class="analytics-main-title">Statistik & Certification Readiness</h1>
+            <h1 class="analytics-main-title">Statistik & Kesiapan</h1>
             <p class="analytics-subtitle">Progres latihan dan kesiapanmu</p>
           </div>
           <div class="analytics-header-actions">
@@ -91,11 +85,11 @@ export function renderProgress(container) {
         <div class="analytics-kpi-grid">
           <div class="kpi-panel">
             <div class="kpi-panel-top">
-              <span class="kpi-panel-label">Perkiraan Skor</span>
+              <span class="kpi-panel-label">Dikuasai</span>
               <span class="kpi-icon-trend" style="color:#10B981;">↗</span>
             </div>
-            <div class="kpi-panel-val">${predictedScore}%</div>
-            <div class="kpi-panel-tag pass-prob">Peluang Lulus: 91%</div>
+            <div class="kpi-panel-val">${masteredCount}/${QUESTIONS.length}</div>
+            <div class="kpi-panel-tag pass-prob">Benar dengan yakin</div>
           </div>
 
           <div class="kpi-panel">
@@ -103,203 +97,50 @@ export function renderProgress(container) {
               <span class="kpi-panel-label">Hari Beruntun</span>
               <span class="kpi-icon-trend" style="color:#F59E0B;">🔥</span>
             </div>
-            <div class="kpi-panel-val">14 Hari</div>
-            <div class="kpi-panel-tag streak-tag">Rekor Pribadi!</div>
+            <div class="kpi-panel-val">${streakDays} Hari</div>
+            <div class="kpi-panel-tag streak-tag">Dari aktivitasmu</div>
           </div>
 
           <div class="kpi-panel">
             <div class="kpi-panel-top">
-              <span class="kpi-panel-label">Total Soal</span>
+              <span class="kpi-panel-label">Sudah Dikerjakan</span>
               <span class="kpi-icon-trend" style="color:#00D2D3;">✓</span>
             </div>
-            <div class="kpi-panel-val">${QUESTIONS.length}</div>
-            <div class="kpi-panel-tag acc-tag">Akurasi: 81.4%</div>
+            <div class="kpi-panel-val">${attemptedCount}/${QUESTIONS.length}</div>
+            <div class="kpi-panel-tag acc-tag">Akurasi: ${accuracyPct}%</div>
           </div>
 
           <div class="kpi-panel">
             <div class="kpi-panel-top">
-              <span class="kpi-panel-label">Study Hours</span>
+              <span class="kpi-panel-label">Perlu Review</span>
               <span class="kpi-icon-trend" style="color:#A855F7;">⏱️</span>
             </div>
-            <div class="kpi-panel-val">28.5 hrs</div>
-            <div class="kpi-panel-tag time-tag">+6.2 jam bulan ini</div>
+            <div class="kpi-panel-val">${dueReviews.length} soal</div>
+            <div class="kpi-panel-tag time-tag">Jatuh tempo hari ini</div>
           </div>
         </div>
 
-        <!-- 2-Column Split: Charts & Heatmap (65%) + SRS Retention (35%) -->
         <div class="analytics-split-layout">
-          <!-- Left Column -->
           <div class="analytics-left-col">
-            <!-- 12-Week Activity Heatmap -->
             <div class="analytics-card">
-              <div class="card-title-row">
-                <div>
-                  <h2 class="chart-box-title">Study Activity: Last 12 Weeks</h2>
-                  <div class="chart-box-sub">84 hari tercatat · 61 sesi latihan aktif</div>
-                </div>
-                <div class="heatmap-badge">⚡ Peak intensitas pekan 11</div>
-              </div>
-
-              <!-- Heatmap Grid -->
-              <div class="heatmap-container">
-                <div class="heatmap-week-labels">
-                  <span>W1</span><span>W2</span><span>W3</span><span>W4</span><span>W5</span>
-                  <span>W6</span><span>W7</span><span>W8</span><span>W9</span><span>W10</span>
-                  <span>W11</span><span>W12</span>
-                </div>
-                <div class="heatmap-grid-body">
-                  <div class="heatmap-day-labels">
-                    <span>Sen</span><span>Rab</span><span>Jum</span><span>Min</span>
-                  </div>
-                  <div class="heatmap-cells">
-                    ${Array.from({ length: 84 }).map((_, i) => {
-                      const rand = (i * 13 + 7) % 10;
-                      const level = rand > 7 ? 'level-4' : rand > 4 ? 'level-3' : rand > 2 ? 'level-2' : rand > 0 ? 'level-1' : 'level-0';
-                      return `<div class="heatmap-cell ${level}" title="Hari ke-${i + 1}"></div>`;
-                    }).join('')}
-                  </div>
-                </div>
-                <div class="heatmap-footer">
-                  <div class="heatmap-streak-info">Streak terpanjang: 14 hari · Rata-rata 42 min/hari</div>
-                  <div class="heatmap-legend">
-                    <span>Less</span>
-                    <span class="cell-sample level-0"></span>
-                    <span class="cell-sample level-1"></span>
-                    <span class="cell-sample level-2"></span>
-                    <span class="cell-sample level-3"></span>
-                    <span class="cell-sample level-4"></span>
-                    <span>More</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Mock Exam Score Progression Line Chart -->
-            <div class="analytics-card" style="margin-top:20px;">
-              <div class="card-title-row">
-                <div>
-                  <h2 class="chart-box-title">Mock Exam Score Progression</h2>
-                  <div class="chart-box-sub">5 simulasi ujian lengkap vs. ambang batas kelulusan 70%</div>
-                </div>
-                <div class="chart-legend-row">
-                  <span class="legend-item"><span class="dot" style="background:#00D2D3;"></span> Skor Anda</span>
-                  <span class="legend-item"><span class="dot" style="background:#F59E0B;"></span> Standar 70%</span>
-                </div>
-              </div>
-
-              <div class="line-chart-wrap">
-                <svg viewBox="0 0 560 160" class="progression-svg" preserveAspectRatio="none">
-                  <!-- Gradient area under curve -->
-                  <defs>
-                    <linearGradient id="scoreAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#29CC57" stop-opacity="0.25"/>
-                      <stop offset="100%" stop-color="#29CC57" stop-opacity="0.0"/>
-                    </linearGradient>
-                  </defs>
-                  
-                  <!-- 70% Threshold line -->
-                  <line x1="20" y1="75" x2="540" y2="75" stroke="#D97706" stroke-dasharray="4,4" stroke-width="1.5" opacity="0.8"/>
-                  <text x="480" y="70" fill="#D97706" font-size="10" font-weight="700">Pass 70%</text>
-
-                  <!-- Filled area -->
-                  <polygon points="40,110 160,92 280,78 400,64 520,40 520,150 40,150" fill="url(#scoreAreaGrad)"/>
-
-                  <!-- Curve line -->
-                  <polyline points="40,110 160,92 280,78 400,64 520,40" fill="none" stroke="#29CC57" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-
-                  <!-- Data Points -->
-                  ${mockScores.map(m => `
-                    <circle cx="${m.x}" cy="${m.y}" r="5" fill="${m.score >= 70 ? '#009B2B' : '#29CC57'}" stroke="#FFFFFF" stroke-width="2"/>
-                    <text x="${m.x}" y="${m.y - 10}" fill="#1E1E1E" font-size="11" font-weight="700" text-anchor="middle">${m.score}%</text>
-                    <text x="${m.x}" y="145" fill="#666666" font-size="10" text-anchor="middle">${m.name}</text>
-                  `).join('')}
-                </svg>
-              </div>
+              <h2 class="chart-box-title">Riwayat Simulasi Ujian</h2>
+              <div class="chart-box-sub">Skor poin resmi: benar +1, salah -0,5, dilewati 0</div>
+              ${history.length === 0 ? '<p style="margin-top:12px;color:var(--color-ink-3);">Belum ada simulasi selesai.</p>' :
+                history.slice(0, 10).map(h => `<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--color-border);"><span>${h.mode}</span><strong>${h.pct}%</strong></div>`).join('')}
             </div>
           </div>
-
-          <!-- Right Column -->
           <div class="analytics-right-col">
-            <!-- Domain Retention Decay (SRS) Card -->
             <div class="analytics-card">
-              <h2 class="chart-box-title">Domain Retention Decay (SRS)</h2>
-              <div class="chart-box-sub" style="margin-bottom:16px;">Kekuatan ingatan Spaced Repetition per area fungsional</div>
-
-              <div class="srs-domain-list">
+              <h2 class="chart-box-title">Progres per Topik</h2>
+              <div class="chart-box-sub" style="margin-bottom:16px;">Soal dikerjakan dan akurasi aslimu</div>
+              ${TOPICS.map(t => { const m = state.getTopicMastery(t.id); return `
                 <div class="srs-domain-item">
-                  <div class="srs-head">
-                    <span class="srs-name">Sales & CRM</span>
-                    <span class="srs-badge stable">Stable</span>
-                  </div>
+                  <div class="srs-head"><span class="srs-name">${t.nama}</span><span class="srs-badge">${m.attempted}/${m.total}</span></div>
                   <div class="progress-track" style="height:6px;background:var(--color-paper-3);margin-top:6px;">
-                    <div class="progress-fill" style="width:92%;background:#10B981;"></div>
+                    <div class="progress-fill" style="width:${m.completion}%;"></div>
                   </div>
-                  <div class="srs-pct-label">92% retention</div>
-                </div>
-
-                <div class="srs-domain-item">
-                  <div class="srs-head">
-                    <span class="srs-name">Accounting</span>
-                    <span class="srs-badge due">Due in 3d</span>
-                  </div>
-                  <div class="progress-track" style="height:6px;background:var(--color-paper-3);margin-top:6px;">
-                    <div class="progress-fill" style="width:84%;background:#00D2D3;"></div>
-                  </div>
-                  <div class="srs-pct-label">84% retention</div>
-                </div>
-
-                <div class="srs-domain-item">
-                  <div class="srs-head">
-                    <span class="srs-name">Inventory & Landed Costs</span>
-                    <span class="srs-badge alert">Review now</span>
-                  </div>
-                  <div class="progress-track" style="height:6px;background:var(--color-paper-3);margin-top:6px;">
-                    <div class="progress-fill" style="width:58%;background:#EF4444;"></div>
-                  </div>
-                  <div class="srs-pct-label">58% retention</div>
-                </div>
-
-                <div class="srs-domain-item">
-                  <div class="srs-head">
-                    <span class="srs-name">Manufacturing (MRP)</span>
-                    <span class="srs-badge due">Due in 1d</span>
-                  </div>
-                  <div class="progress-track" style="height:6px;background:var(--color-paper-3);margin-top:6px;">
-                    <div class="progress-fill" style="width:71%;background:#F59E0B;"></div>
-                  </div>
-                  <div class="srs-pct-label">71% retention</div>
-                </div>
-
-                <div class="srs-domain-item">
-                  <div class="srs-head">
-                    <span class="srs-name">Purchase & Vendor Bills</span>
-                    <span class="srs-badge stable">Stable</span>
-                  </div>
-                  <div class="progress-track" style="height:6px;background:var(--color-paper-3);margin-top:6px;">
-                    <div class="progress-fill" style="width:88%;background:#10B981;"></div>
-                  </div>
-                  <div class="srs-pct-label">88% retention</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- AI Study Recommendation Card -->
-            <div class="analytics-card ai-rec-card" style="margin-top:20px;">
-              <div class="ai-rec-head">
-                <span class="ai-icon">✨</span>
-                <span class="ai-rec-title">AI Study Recommendation</span>
-              </div>
-              <div class="ai-rec-body">
-                Review Inventory Landed Costs to gain <strong>+4.5%</strong> overall score.
-              </div>
-              <div class="ai-rec-meta">
-                <span>⏱️ 22 min drill</span>
-                <span>•</span>
-                <span>📝 18 questions</span>
-              </div>
-              <a href="#quiz-inventory" class="btn-start-ai-drill">
-                ▶ Start Recommended Drill
-              </a>
+                  <div class="srs-pct-label">${m.completion}% selesai · akurasi ${m.pct}%</div>
+                </div>`; }).join('')}
             </div>
           </div>
         </div>
