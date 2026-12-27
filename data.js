@@ -308,7 +308,7 @@ export const QUESTIONS = [
       "Both are true"
     ],
     "jawaban": 0,
-    "penjelasan": "Harga dari pricelist menggantikan Sales Price di form produk. Namun, mengganti pricelist pada quotation tidak otomatis menghitung ulang harga baris; harga baru diterapkan dengan tombol Update Prices, sehingga hanya pernyataan A yang benar.",
+    "penjelasan": "Harga dari pricelist menggantikan Sales Price di form produk. Namun, mengganti pricelist pada quotation tidak otomatis menghitung ulang harga baris; harga baru diterapkan dengan tombol Update Prices, sehingga hanya pernyataan bahwa harga pricelist menggantikan Sales Price yang benar.",
     "referensi": {
       "topikSpesifik": "Pricelists & Dynamic Pricing Rules",
       "docsUrl": "https://www.odoo.com/documentation/19.0/applications/sales/sales/products_prices/prices/pricing.html",
@@ -398,7 +398,7 @@ export const QUESTIONS = [
       "5% of the margin of all sales across a specific product category over the course of a year"
     ],
     "jawaban": 2,
-    "penjelasan": "Achievement plan memberi komisi berupa persentase dari pencapaian (Amount Sold/Invoiced, Quantity, atau Margin) per periode. Bonus tetap saat mencapai target tertentu (opsi B) adalah target-based plan.",
+    "penjelasan": "Achievement plan memberi komisi berupa persentase dari pencapaian (Amount Sold/Invoiced, Quantity, atau Margin) per periode. Bonus tetap saat mencapai target tertentu adalah ciri target-based plan.",
     "referensi": {
       "topikSpesifik": "Sales Commissions Plans",
       "docsUrl": "https://www.odoo.com/documentation/19.0/applications/sales/sales/commissions.html",

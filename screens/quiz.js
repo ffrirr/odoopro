@@ -18,6 +18,19 @@ function shuffleQuestions(list) {
   return shuffled;
 }
 
+// Acak urutan pilihan jawaban satu soal (Fisher-Yates atas indeksnya),
+// mengembalikan salinan soal dengan `jawaban` menunjuk posisi baru teks
+// yang sama. Dipanggil sekali per soal di awal sesi, jadi urutan pilihan
+// tidak berubah saat re-render (memilih jawaban, feedback, dsb).
+function shuffleOptions(q) {
+  const order = shuffleQuestions(q.pilihan.map((_, i) => i));
+  return {
+    ...q,
+    pilihan: order.map(i => q.pilihan[i]),
+    jawaban: order.indexOf(q.jawaban),
+  };
+}
+
 export function renderQuiz(container, topicId) {
   let topic = TOPICS.find(t => t.id === topicId);
   let questions = [];
@@ -35,6 +48,10 @@ export function renderQuiz(container, topicId) {
     // Diacak sekali di awal sesi; urutan tetap sama selama sesi berjalan.
     questions = shuffleQuestions(QUESTIONS.filter(q => q.topic === topicId));
   }
+
+  // Urutan pilihan jawaban juga diacak sekali di awal sesi (termasuk
+  // pool custom; urutan soalnya sendiri tidak diubah untuk custom).
+  questions = questions.map(shuffleOptions);
 
   if (!topic || questions.length === 0) {
     container.innerHTML = `
