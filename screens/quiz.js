@@ -6,6 +6,17 @@ import { audioPlayer } from './audio_player.js';
 let keyHandler = null;
 let timerInterval = null;
 
+// Acak urutan soal (Fisher-Yates) tanpa mengubah data aslinya, supaya
+// tiap sesi Latihan per kategori mulai dengan urutan yang berbeda.
+function shuffleQuestions(list) {
+  const shuffled = [...list];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
 export function renderQuiz(container, topicId) {
   let topic = TOPICS.find(t => t.id === topicId);
   let questions = [];
@@ -20,7 +31,8 @@ export function renderQuiz(container, topicId) {
       } catch (e) {}
     }
   } else {
-    questions = QUESTIONS.filter(q => q.topic === topicId);
+    // Diacak sekali di awal sesi; urutan tetap sama selama sesi berjalan.
+    questions = shuffleQuestions(QUESTIONS.filter(q => q.topic === topicId));
   }
 
   if (!topic || questions.length === 0) {
