@@ -345,6 +345,21 @@ class AudioPlayerEngine {
     speakNext();
   }
 
+  // Klik tombol audio untuk soal yang sama = pause/resume dari posisi
+  // terakhir; soal lain = putar soal itu. Tanpa ini, tombol di quiz,
+  // flashcard, dan daftar audiobook selalu memanggil playQuestion()
+  // sehingga audio mulai ulang dari awal dan tidak pernah bisa di-pause.
+  toggleQuestion(qId) {
+    const sameTrack = this.currentQuestionId === qId &&
+      (this.isUsingSpeechSynthesis ||
+        (this.audio.src && this.audio.src !== window.location.href && this.audio.networkState !== 3));
+    if (sameTrack) {
+      this.togglePlay();
+    } else {
+      this.playQuestion(qId);
+    }
+  }
+
   togglePlay() {
     if (!this.currentQuestionId) {
       const firstId = this.playlist[0] || 1;

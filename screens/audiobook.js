@@ -253,7 +253,7 @@ export function renderAudiobook(container, initialTopicId = 'all', initialQuesti
     container.querySelectorAll('.mp3-track-row').forEach(row => {
       row.addEventListener('click', () => {
         const qid = parseInt(row.dataset.qid, 10);
-        audioPlayer.playQuestion(qid);
+        audioPlayer.toggleQuestion(qid);
         render();
       });
     });

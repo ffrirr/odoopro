@@ -39,10 +39,13 @@ export function renderQuiz(container, topicId) {
   let score = 0;
   let confidence = null;
   let isBookmarked = false;
+  let audioUnsubs = [];
   const startedAt = Date.now();
   const total = questions.length;
 
   function render() {
+    audioUnsubs.forEach(unsub => unsub());
+    audioUnsubs = [];
     const q = questions[idx];
     const pct = Math.round(((idx + 1) / total) * 100);
     const answeredCount = idx + (submitted ? 1 : 0);
@@ -202,10 +205,15 @@ export function renderQuiz(container, topicId) {
         <!-- Audio Explanation Bar: only after answering, so it does not compete with the question -->
         ${submitted ? `
         <div class="quiz-mentor-audio-bar" id="btn-quiz-audio" data-qid="${q.id}">
-          <button class="qma-play-btn" aria-label="Putar Pembahasan Audio">
+          <button class="qma-play-btn" aria-label="${audioPlayer.currentQuestionId === q.id && audioPlayer.isPlaying ? 'Jeda Pembahasan Audio' : 'Putar Pembahasan Audio'}">
+            ${audioPlayer.currentQuestionId === q.id && audioPlayer.isPlaying ? `
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>` : `
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
               <polygon points="6 3 20 12 6 21 6 3"></polygon>
-            </svg>
+            </svg>`}
           </button>
           <div class="qma-info">
             <div class="qma-title">Dengar penjelasan mentor</div>
@@ -259,9 +267,22 @@ export function renderQuiz(container, topicId) {
       showToast(isBookmarked ? 'Soal ditandai untuk review' : 'Tanda dihapus', 'info');
     });
 
-    container.querySelector('#btn-quiz-audio')?.addEventListener('click', () => {
-      audioPlayer.playQuestion(q.id);
-    });
+    const quizAudioBar = container.querySelector('#btn-quiz-audio');
+    if (quizAudioBar) {
+      const syncQuizAudioIcon = () => {
+        const playingThis = audioPlayer.currentQuestionId === q.id && audioPlayer.isPlaying;
+        const btn = quizAudioBar.querySelector('.qma-play-btn');
+        if (!btn || !quizAudioBar.isConnected) return;
+        btn.setAttribute('aria-label', playingThis ? 'Jeda Pembahasan Audio' : 'Putar Pembahasan Audio');
+        btn.innerHTML = playingThis
+          ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>'
+          : '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>';
+      };
+      audioUnsubs = [audioPlayer.on('play', syncQuizAudioIcon), audioPlayer.on('pause', syncQuizAudioIcon)];
+      quizAudioBar.addEventListener('click', () => {
+        audioPlayer.toggleQuestion(q.id);
+      });
+    }
 
     container.querySelectorAll('.pro-option-item').forEach(btn => {
       btn.addEventListener('click', () => {

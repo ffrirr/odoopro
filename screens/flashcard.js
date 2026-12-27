@@ -27,12 +27,15 @@ export function renderFlashcards(container, topicId) {
   let isFlipped = false;
   let showHint = false;
   const historyStack = [];
+  let audioUnsubs = [];
 
   function getDueCount() {
     return pool.length;
   }
 
   function render() {
+    audioUnsubs.forEach(unsub => unsub());
+    audioUnsubs = [];
     const total = pool.length;
     const q = pool[idx];
     const topicObj = TOPICS.find(t => t.id === q.topic);
@@ -59,7 +62,7 @@ export function renderFlashcards(container, topicId) {
               </div>
             </div>
             <div class="fc-header-actions">
-              <button class="btn-fc-tool" id="btn-fc-audio">🎧 Dengarkan Audio</button>
+              <button class="btn-fc-tool" id="btn-fc-audio">${audioPlayer.currentQuestionId === pool[idx].id && audioPlayer.isPlaying ? '⏸ Jeda Audio' : '🎧 Dengarkan Audio'}</button>
               <button class="btn-fc-tool" id="btn-fc-shuffle">🔀 Shuffle</button>
             </div>
           </div>
@@ -291,9 +294,19 @@ export function renderFlashcards(container, topicId) {
       render();
     });
 
-    container.querySelector('#btn-fc-audio')?.addEventListener('click', () => {
-      audioPlayer.playQuestion(q.id);
-    });
+    const fcAudioBtn = container.querySelector('#btn-fc-audio');
+    if (fcAudioBtn) {
+      const syncFcAudioLabel = () => {
+        if (!fcAudioBtn.isConnected) return;
+        fcAudioBtn.textContent = audioPlayer.currentQuestionId === q.id && audioPlayer.isPlaying
+          ? '⏸ Jeda Audio'
+          : '🎧 Dengarkan Audio';
+      };
+      audioUnsubs = [audioPlayer.on('play', syncFcAudioLabel), audioPlayer.on('pause', syncFcAudioLabel)];
+      fcAudioBtn.addEventListener('click', () => {
+        audioPlayer.toggleQuestion(q.id);
+      });
+    }
 
     container.querySelector('#btn-fc-shuffle')?.addEventListener('click', () => {
       pool = [...pool].sort(() => Math.random() - 0.5);
