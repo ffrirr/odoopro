@@ -165,6 +165,10 @@
     </a>
   </nav>
 
-  <script type="module" src="app.js?v=2.3.1"></script>
+  <!-- Tanpa query versi: screens/*.js mengimpor '../app.js', dan URL
+       'app.js?v=...' dianggap modul berbeda oleh browser sehingga app.js
+       ter-evaluasi dua kali (handler mini player terpasang dobel dan
+       tombol pause langsung resume lagi). Cache diurus service worker. -->
+  <script type="module" src="app.js"></script>
 </body>
 </html>

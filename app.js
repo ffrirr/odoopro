@@ -262,8 +262,14 @@ function updateMiniPlayer() {
     if (titleEl) titleEl.textContent = `Soal #${s.currentQuestion.id} · ${s.currentQuestion.soal.slice(0, 36)}…`;
     updateMiniPlayerSub(s);
 
+    // Ikon mengikuti state elemen audio sebenarnya, bukan hanya flag
+    // isPlaying, agar tidak tertinggal ▶ saat audio sedang jalan.
+    const isActuallyPlaying = s.isPlaying ||
+      (!s.isUsingSpeechSynthesis && audioPlayer.audio &&
+        !audioPlayer.audio.paused && !audioPlayer.audio.ended);
+
     if (pulseDot) {
-      pulseDot.classList.toggle('playing', !!s.isPlaying);
+      pulseDot.classList.toggle('playing', !!isActuallyPlaying);
     }
 
     if (speedBtn) {
@@ -276,7 +282,7 @@ function updateMiniPlayer() {
     }
 
     if (toggleBtn) {
-      toggleBtn.innerHTML = s.isPlaying ? `
+      toggleBtn.innerHTML = isActuallyPlaying ? `
         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
           <rect x="6" y="4" width="4" height="16" rx="1"></rect>
           <rect x="14" y="4" width="4" height="16" rx="1"></rect>
@@ -286,6 +292,7 @@ function updateMiniPlayer() {
           <polygon points="5 3 19 12 5 21 5 3"></polygon>
         </svg>
       `;
+      toggleBtn.setAttribute('aria-label', isActuallyPlaying ? 'Jeda Audio' : 'Putar Audio');
     }
   } else {
     mini.style.display = 'none';
@@ -294,6 +301,11 @@ function updateMiniPlayer() {
 }
 
 function initMiniPlayer() {
+  // Idempoten: init kedua akan memasang handler klik kedua, sehingga
+  // satu klik toggle dua kali (pause lalu resume seketika).
+  if (document.body.dataset.miniPlayerInit === '1') return;
+  document.body.dataset.miniPlayerInit = '1';
+
   const miniInfo = document.getElementById('mini-player-info');
   const miniToggle = document.getElementById('mini-player-toggle');
   const miniClose = document.getElementById('mini-player-close');
