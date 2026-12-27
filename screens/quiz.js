@@ -2,6 +2,7 @@
 import { QUESTIONS, TOPICS } from '../data.js';
 import { state, showToast } from '../app.js';
 import { audioPlayer } from './audio_player.js';
+import { footnoteHtml } from './glossary.js';
 
 let keyHandler = null;
 let timerInterval = null;
@@ -114,8 +115,8 @@ export function renderQuiz(container, topicId) {
           </div>
 
           <h2 class="qc-question-text">${q.soal}</h2>
+          ${footnoteHtml(q)}
 
-          
         </div>
 
         <!-- Options List -->

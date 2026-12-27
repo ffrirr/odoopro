@@ -1,5 +1,5 @@
 // sw.js: OdooPro Service Worker (Network-First with Offline Cache Fallback)
-const CACHE_NAME = 'odoopro-v2.6.4';
+const CACHE_NAME = 'odoopro-v2.6.5';
 
 const ASSETS = [
   './',
@@ -12,6 +12,7 @@ const ASSETS = [
   './screens/dashboard.js',
   './screens/topics.js',
   './screens/quiz.js',
+  './screens/glossary.js',
   './screens/exam.js',
   './screens/flashcard.js',
   './screens/hasil.js',

@@ -2,6 +2,7 @@
 import { QUESTIONS, TOPICS } from '../data.js';
 import { state, showToast } from '../app.js';
 import { audioPlayer } from './audio_player.js';
+import { footnoteHtml } from './glossary.js';
 
 let flashcardKeyHandler = null;
 
@@ -103,6 +104,7 @@ export function renderFlashcards(container, topicId) {
                   <div class="fc-card-question-text">
                     ${q.soal}
                   </div>
+                  ${footnoteHtml(q)}
 
                   <!-- Options Preview List -->
                   <div class="flashcard-options-preview">
