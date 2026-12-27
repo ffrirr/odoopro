@@ -8059,6 +8059,12 @@ a:hover { color: var(--color-accent-hover); }
   width: 100%;
 }
 
+.mp3-playlist-card > .playlist-header,
+.mp3-playlist-card > .mp3-search-bar,
+.mp3-playlist-card > .mp3-takeaways-box {
+  flex-shrink: 0;
+}
+
 .playlist-header {
   margin-bottom: 12px;
 }
@@ -8081,6 +8087,11 @@ a:hover { color: var(--color-accent-hover); }
   gap: 6px;
   margin-bottom: 12px;
   overflow-x: auto;
+  /* Card is a flex column capped at viewport height; with overflow-x:auto
+     this row's automatic minimum size is 0, so it was squeezed to a sliver
+     ("kelelep") instead of the tracklist shrinking. Never shrink the pills. */
+  flex-shrink: 0;
+  align-items: center;
   padding-bottom: 6px;
   scrollbar-width: thin;
   scrollbar-color: var(--color-border-2) transparent;
@@ -8177,7 +8188,8 @@ a:hover { color: var(--color-accent-hover); }
   gap: 8px;
   padding-right: 6px;
   max-height: 540px;
-  min-height: 200px;
+  /* Tracklist absorbs the squeeze when the card hits its height cap. */
+  min-height: 120px;
 }
 
 .mp3-tracklist-scroll::-webkit-scrollbar {
