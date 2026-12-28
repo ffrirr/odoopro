@@ -344,6 +344,8 @@ export function renderExamQuiz(container, params) {
   }
 
   const total = pool.length;
+  const startedAt = Date.now();
+  let finished = false;
   let idx = 0;
   let selected = null;
   let submitted = false;
@@ -384,20 +386,45 @@ export function renderExamQuiz(container, params) {
   }
 
   function finish() {
+    if (finished) return;
+    finished = true;
     if (timerInterval) clearInterval(timerInterval);
     if (keyHandler) { window.removeEventListener('keydown', keyHandler); keyHandler = null; }
 
-    const pct = Math.round((points / total) * 1000) / 10;
+    // Soal yang belum sempat dikerjakan (mis. waktu habis) dihitung
+    // dilewati, supaya benar + salah + dilewati = total soal sesi.
+    const processedIdx = new Set(answers.map(a => a.idx));
+    pool.forEach((q, i) => {
+      if (!processedIdx.has(i)) {
+        skipped++;
+        answers.push({ idx: i, qId: q.id, topic: q.topic, isCorrect: false, selected: null, skipped: true, unreached: true });
+      }
+    });
+    answers.sort((a, b) => a.idx - b.idx);
+
+    const pct = total > 0 ? Math.round((points / total) * 1000) / 10 : 0;
     const modeName = preset ? preset.nama : `Custom (${total} Soal)`;
-    state.addHistory({ mode: modeName, score, points, wrong, skipped, total, pct });
+    // Durasi aktual: dari soal pertama tampil sampai ujian selesai.
+    // Pace = durasi / soal yang benar-benar dikerjakan (dijawab atau
+    // sengaja dilewati); soal yang tidak terjangkau karena waktu habis
+    // tidak masuk pembagi.
+    const durationSec = Math.max(0, Math.round((Date.now() - startedAt) / 1000));
+    const attempted = answers.filter(a => !a.unreached).length;
+    const paceSec = attempted > 0 ? Math.round(durationSec / attempted) : null;
+    const prev = state.getHistory().find(h => h.mode === modeName);
+    const prevDiffPct = prev && typeof prev.pct === 'number'
+      ? Math.round((pct - prev.pct) * 10) / 10 : null;
+    state.addHistory({ mode: modeName, score, points, wrong, skipped, total, pct, durationSec, paceSec });
     state.updateHeader();
 
-    // Build topic breakdown
+    // Build topic breakdown over every question in the session
     const topicScores = {};
     answers.forEach(a => {
-      if (!topicScores[a.topic]) topicScores[a.topic] = { correct: 0, total: 0 };
+      if (!topicScores[a.topic]) topicScores[a.topic] = { correct: 0, wrong: 0, skipped: 0, total: 0 };
       topicScores[a.topic].total++;
       if (a.isCorrect) topicScores[a.topic].correct++;
+      else if (a.skipped) topicScores[a.topic].skipped++;
+      else topicScores[a.topic].wrong++;
     });
 
     const passed = pct >= 70;
@@ -410,8 +437,13 @@ export function renderExamQuiz(container, params) {
       total,
       pct,
       passed,
+      durationSec,
+      attempted,
+      paceSec,
+      prevDiffPct,
       topicScores,
-      answers
+      answers,
+      date: new Date().toISOString(),
     }));
 
     window.location.hash = '#hasil';
@@ -519,7 +551,7 @@ export function renderExamQuiz(container, params) {
       submitted = true;
       const isCorrect = selected === pool[idx].jawaban;
       if (isCorrect) { score++; points += 1; } else { wrong++; points -= 0.5; }
-      answers.push({ qId: pool[idx].id, topic: pool[idx].topic, isCorrect, selected });
+      answers.push({ idx, qId: pool[idx].id, topic: pool[idx].topic, isCorrect, selected });
       confidence = isCorrect ? 'yakin' : 'ragu';
       state.saveAnswer(pool[idx].id, isCorrect, confidence);
       state.recordActivity?.();
@@ -540,7 +572,7 @@ export function renderExamQuiz(container, params) {
       submitted = true;
       skipped++;
       selected = null;
-      answers.push({ qId: pool[idx].id, topic: pool[idx].topic, isCorrect: false, selected: null, skipped: true });
+      answers.push({ idx, qId: pool[idx].id, topic: pool[idx].topic, isCorrect: false, selected: null, skipped: true });
       render();
     });
 

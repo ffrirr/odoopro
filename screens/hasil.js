@@ -1,57 +1,111 @@
 // screens/hasil.js: Exam & Quiz Diagnostic Report (Mobile & Desktop Widescreen)
+// Semua angka di halaman ini dihitung dari hasil sesi aktual yang disimpan
+// produsernya (screens/quiz.js untuk Latihan, screens/exam.js untuk
+// simulasi) di sessionStorage 'odoopro_last_result'. Tidak ada angka contoh.
 import { TOPICS, QUESTIONS } from '../data.js';
+
+function fmtNum(n) {
+  // 28 -> "28", 27.5 -> "27,5"
+  return Number.isInteger(n) ? String(n) : String(n).replace('.', ',');
+}
+
+function fmtDuration(sec) {
+  if (sec == null || !isFinite(sec)) return '—';
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return m > 0 ? `${m}m ${s}s` : `${s}s`;
+}
 
 export function renderHasil(container, params) {
   let last = null;
   try { last = JSON.parse(sessionStorage.getItem('odoopro_last_result') || 'null'); } catch (e) {}
-  const mode = params.get('mode') || last?.mode || 'Practice Exam';
-  const score = parseInt(params.get('score') ?? last?.score ?? '0', 10);
-  const points = last?.points ?? score;
-  const wrong = last?.wrong ?? 0;
-  const skippedCount = last?.skipped ?? 0;
-  const total = parseInt(params.get('total') ?? last?.total ?? '0', 10);
-  const pct = last?.pct ?? (total > 0 ? Math.round((points / total) * 1000) / 10 : 0);
-  
-  let breakdown = last?.topicScores || null;
-  try {
-    const raw = params.get('breakdown');
-    if (raw) breakdown = JSON.parse(raw);
-  } catch (e) {}
 
-  // Fallback realistic topic distribution if none passed
-  if (!breakdown || Object.keys(breakdown).length === 0) {
-    breakdown = {
-      sales: { correct: 22, total: 24, name: 'Sales, CRM & POS' },
-      accounting: { correct: 17, total: 20, name: 'Accounting & Invoicing' },
-      purchase: { correct: 11, total: 14, name: 'Purchase & Vendors' },
-      inventory: { correct: 7, total: 12, name: 'Inventory & Valuation' },
-      mrp: { correct: 8, total: 12, name: 'Manufacturing (MRP)' }
-    };
+  // Link lama membawa score/total di URL. Bila tidak cocok dengan hasil
+  // tersimpan, hasil tersimpan itu milik sesi lain — jangan dicampur.
+  const paramScore = params.get('score');
+  const paramTotal = params.get('total');
+  if (last && paramScore !== null && paramTotal !== null &&
+      (parseInt(paramScore, 10) !== last.score || parseInt(paramTotal, 10) !== last.total)) {
+    last = null;
   }
+
+  const mode = params.get('mode') || last?.mode || 'Hasil';
+  const total = last?.total ?? parseInt(paramTotal ?? '0', 10);
+  const score = last?.score ?? parseInt(paramScore ?? '0', 10); // benar
+  let wrong = last?.wrong ?? null;
+  let skipped = last?.skipped ?? null;
+  if (wrong === null && skipped === null) {
+    // Hasil lama tanpa rincian: selisih total-benar adalah soal yang
+    // tidak benar; tanpa data lain tidak bisa dipisah salah vs dilewati.
+    wrong = Math.max(0, total - score);
+    skipped = 0;
+  } else {
+    wrong = wrong ?? 0;
+    // Soal yang tidak terhitung di mana pun = dilewati, supaya
+    // benar + salah + dilewati selalu sama dengan total soal sesi.
+    skipped = Math.max(0, total - score - wrong);
+  }
+  // Poin dan persen selalu dihitung ulang dari rincian, bukan dipercaya
+  // dari nilai tersimpan: poin = benar - 0,5 × salah.
+  const points = score - 0.5 * wrong;
+  const pct = total > 0 ? Math.round((points / total) * 1000) / 10 : 0;
+
+  const durationSec = last?.durationSec ?? null;
+  const attempted = last?.attempted ?? null;
+  const paceSec = last?.paceSec ??
+    (durationSec != null && attempted > 0 ? Math.round(durationSec / attempted) : null);
+  const prevDiffPct = last?.prevDiffPct ?? null;
+
+  const answered = score + wrong;
+  const accuracyPct = answered > 0 ? Math.round((score / answered) * 100) : null;
+
+  const breakdown = last?.topicScores || {};
+  const breakdownEntries = Object.entries(breakdown)
+    .filter(([, stat]) => stat && stat.total > 0)
+    .sort((a, b) => (a[1].correct / a[1].total) - (b[1].correct / b[1].total));
+  const breakdownTotal = breakdownEntries.reduce((sum, [, s]) => sum + s.total, 0);
+  const weakest = breakdownEntries.length > 0 ? breakdownEntries[0] : null;
+  const weakestName = weakest
+    ? (weakest[1].name || TOPICS.find(t => t.id === weakest[0])?.nama || weakest[0]) : null;
+  const weakestPct = weakest ? Math.round((weakest[1].correct / weakest[1].total) * 100) : null;
+
+  const answers = Array.isArray(last?.answers) ? last.answers : [];
+  const mistakes = answers.filter(a => !a.isCorrect);
+  const topMistakes = mistakes.slice(0, 3);
+  const weakTopicNames = breakdownEntries
+    .filter(([, s]) => (s.correct / s.total) < 0.7)
+    .map(([tId, s]) => s.name || TOPICS.find(t => t.id === tId)?.nama || tId);
 
   const isPassed = pct >= 70;
   const statusColor = isPassed ? '#10B981' : '#EF4444';
   const circumference = 2 * Math.PI * 45;
-  const strokeDashoffset = circumference - (pct / 100) * circumference;
+  const strokeDashoffset = circumference - (Math.max(0, Math.min(100, pct)) / 100) * circumference;
+  const resultDate = last?.date ? new Date(last.date) : new Date();
+
+  const diffHtml = prevDiffPct === null
+    ? '<div class="hasil-score-diff" style="color:var(--color-ink-3);">Belum ada hasil sebelumnya untuk mode ini</div>'
+    : `<div class="hasil-score-diff" style="color:${prevDiffPct >= 0 ? '#10B981' : '#EF4444'};">
+         ${prevDiffPct >= 0 ? '↗ +' : '↘ '}${fmtNum(prevDiffPct)}% vs hasil ${mode} sebelumnya
+       </div>`;
 
   container.innerHTML = `
     <div class="app-container hasil-desktop-wrapper">
       <!-- Breadcrumb & Top Action Header -->
       <div class="hasil-header">
         <div class="hasil-breadcrumb">
-          <span>Simulasi Ujian</span>
+          <span>Hasil</span>
           <span class="sep">›</span>
-          <span>Mock Exam 05</span>
-          <span class="sep">›</span>
-          <span class="curr">Diagnostic Report</span>
+          <span class="curr">${mode}</span>
         </div>
         <div class="hasil-title-row">
           <div>
-            <h1 class="hasil-main-title">Mock Exam 05 Results: Odoo 19 Functional</h1>
+            <h1 class="hasil-main-title">Hasil ${mode}: Odoo 19 Functional</h1>
             <div class="hasil-meta-sub">
-              <span>📅 ${new Date().toLocaleDateString('id-ID', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+              <span>📅 ${resultDate.toLocaleDateString('id-ID', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
               <span>•</span>
-              <span>⏱️ Durasi: 52m 14s</span>
+              <span>⏱️ Durasi: ${fmtDuration(durationSec)}</span>
+              <span>•</span>
+              <span>${total} soal</span>
             </div>
           </div>
           <div class="hasil-header-actions">
@@ -75,7 +129,7 @@ export function renderHasil(container, params) {
               <circle class="donut-fill" cx="50" cy="50" r="45" style="stroke-dasharray:${circumference};stroke-dashoffset:${strokeDashoffset};stroke:${statusColor};"></circle>
             </svg>
             <div class="donut-content">
-              <div class="donut-pct">${pct}%</div>
+              <div class="donut-pct">${fmtNum(pct)}%</div>
               <div class="donut-label">OVERALL SCORE</div>
             </div>
           </div>
@@ -84,11 +138,9 @@ export function renderHasil(container, params) {
               ${isPassed ? '✓ PASSED' : '✕ NEEDS PRACTICE'}
             </div>
             <div class="hasil-score-counts">
-              ${points} poin dari ${total} · ${score} benar · ${wrong} salah · ${skippedCount} dilewati
+              ${fmtNum(points)} poin dari ${total} · ${score} benar · ${wrong} salah · ${skipped} dilewati
             </div>
-            <div class="hasil-score-diff">
-              ↗ +8% vs simulasi sebelumnya
-            </div>
+            ${diffHtml}
             <div class="hasil-score-note">
               Aturan poin resmi: benar +1, salah -0,5, dilewati 0. Lulus minimal 70%.
             </div>
@@ -99,22 +151,24 @@ export function renderHasil(container, params) {
         <div class="hasil-kpi-card">
           <div class="kpi-icon-wrap" style="color:#00D2D3;">⏱️</div>
           <div class="kpi-label">Avg Pace</div>
-          <div class="kpi-val">52s <span class="kpi-unit">/soal</span></div>
-          <div class="kpi-sub">Target &lt; 60s/soal</div>
+          <div class="kpi-val">${paceSec != null ? `${paceSec}s` : '—'} <span class="kpi-unit">/soal</span></div>
+          <div class="kpi-sub">${paceSec != null
+            ? `Durasi sesi ${fmtDuration(durationSec)} ÷ ${attempted} soal dikerjakan`
+            : 'Durasi sesi tidak tercatat'}</div>
         </div>
 
         <div class="hasil-kpi-card">
           <div class="kpi-icon-wrap" style="color:#10B981;">🛡️</div>
-          <div class="kpi-label">Kesiapan Latihan</div>
-          <div class="kpi-val">74%</div>
-          <div class="kpi-sub">Tingkat akurasi simulasi tinggi</div>
+          <div class="kpi-label">Akurasi Terjawab</div>
+          <div class="kpi-val">${accuracyPct != null ? `${accuracyPct}%` : '—'}</div>
+          <div class="kpi-sub">${answered > 0 ? `${score} benar dari ${answered} soal dijawab` : 'Tidak ada soal dijawab'}</div>
         </div>
 
         <div class="hasil-kpi-card">
           <div class="kpi-icon-wrap" style="color:#F59E0B;">⚠️</div>
           <div class="kpi-label">Weakest Domain</div>
-          <div class="kpi-val" style="color:#F59E0B;font-size:1.15rem;">Inventory 58%</div>
-          <div class="kpi-sub">Prioritas latihan penguatan</div>
+          <div class="kpi-val" style="color:#F59E0B;font-size:1.15rem;">${weakest ? `${weakestName} ${weakestPct}%` : '—'}</div>
+          <div class="kpi-sub">${weakest ? `${weakest[1].correct}/${weakest[1].total} benar di modul ini` : 'Tidak ada rincian per modul'}</div>
         </div>
       </div>
 
@@ -126,16 +180,17 @@ export function renderHasil(container, params) {
             <div class="hasil-card-header">
               <div>
                 <h2 class="hasil-card-title">Domain Progres Breakdown</h2>
-                <div class="hasil-card-sub">Akurasi per modul fungsional · 60 soal</div>
+                <div class="hasil-card-sub">Benar per modul fungsional · ${breakdownTotal} soal</div>
               </div>
-              <span class="hasil-tag-sub">vs Mock 04</span>
             </div>
 
             <div class="hasil-domain-list">
-              ${Object.entries(breakdown).map(([tId, stat]) => {
+              ${breakdownEntries.length === 0
+                ? '<p style="color:var(--color-ink-3);font-size:var(--text-sm);">Rincian per modul tidak tercatat untuk sesi ini.</p>'
+                : breakdownEntries.map(([tId, stat]) => {
                 const topicObj = TOPICS.find(t => t.id === tId);
                 const name = stat.name || (topicObj ? topicObj.nama : tId);
-                const topicPct = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0;
+                const topicPct = Math.round((stat.correct / stat.total) * 100);
                 const isWeak = topicPct < 70;
                 const color = topicPct >= 80 ? '#10B981' : topicPct >= 70 ? '#00D2D3' : '#F59E0B';
 
@@ -149,7 +204,6 @@ export function renderHasil(container, params) {
                         ${isWeak ? '<span class="domain-weak-pill">Needs review</span>' : ''}
                       </div>
                       <div class="domain-score-wrap">
-                        <span class="domain-diff" style="color:${isWeak ? '#EF4444' : '#10B981'};">${isWeak ? '-4%' : '+3%'}</span>
                         <span class="domain-pct">${topicPct}%</span>
                       </div>
                     </div>
@@ -161,11 +215,13 @@ export function renderHasil(container, params) {
               }).join('')}
             </div>
 
-            <!-- Pro Insight Box -->
+            ${weakest ? `
             <div class="hasil-pro-insight">
               <span class="insight-star">✨</span>
-              <span>Modul <strong>Inventory</strong> dan <strong>MRP</strong> menyumbang 8 dari 11 kesalahan Anda: kuasai topik automated valuation untuk menaikkan skor ke <strong>89%</strong>.</span>
-            </div>
+              <span>${mistakes.length === 0
+                ? `Semua ${total} soal benar. Pertahankan dengan simulasi modul lain.`
+                : `Modul terlemah sesi ini <strong>${weakestName}</strong> (${weakest[1].correct}/${weakest[1].total} benar) dari total ${mistakes.length} soal tidak benar — prioritaskan latihan modul itu.`}</span>
+            </div>` : ''}
           </div>
         </div>
 
@@ -175,73 +231,51 @@ export function renderHasil(container, params) {
             <div class="hasil-card-header">
               <div>
                 <h2 class="hasil-card-title">Mistake Analysis & Smart Recovery</h2>
-                <div class="hasil-card-sub">Top 3 soal prioritas tinggi untuk dipelajari</div>
+                <div class="hasil-card-sub">${mistakes.length > 0
+                  ? `${mistakes.length} soal tidak benar · menampilkan ${topMistakes.length} pertama`
+                  : 'Tidak ada kesalahan di sesi ini'}</div>
               </div>
             </div>
 
             <div class="hasil-mistake-list">
+              ${topMistakes.map(a => {
+                const q = QUESTIONS.find(item => item.id === a.qId);
+                const topicName = TOPICS.find(t => t.id === a.topic)?.nama || a.topic;
+                const title = q ? q.soal : `Soal ${a.qId}`;
+                const desc = a.skipped
+                  ? 'Soal ini dilewati (0 poin).'
+                  : (q?.penjelasan || 'Jawaban kurang tepat (-0,5 poin).');
+                return `
               <div class="hasil-mistake-item">
                 <div class="mistake-head">
-                  <span class="mistake-id">Q14</span>
-                  <span class="mistake-title">Stored Compute Margin Field</span>
-                  <span class="mistake-tag">Accounting</span>
+                  <span class="mistake-id">${a.qId}</span>
+                  <span class="mistake-title">${title.length > 90 ? title.slice(0, 90) + '…' : title}</span>
+                  <span class="mistake-tag">${topicName}</span>
                 </div>
-                <div class="mistake-desc">
-                  Recomputed margin field on invoice lines non-stored: compute @api.depends missing.
-                </div>
+                <div class="mistake-desc">${desc.length > 220 ? desc.slice(0, 220) + '…' : desc}</div>
                 <div class="mistake-actions">
-                  <a href="#quiz-accounting" class="btn-mistake-tool">👁️ Review Soal</a>
+                  <a href="#quiz-${a.topic}" class="btn-mistake-tool">👁️ Latihan Modul Ini</a>
                   <a href="#audiobook" class="btn-mistake-tool">🎧 Audio Recap</a>
                 </div>
-              </div>
-
-              <div class="hasil-mistake-item">
-                <div class="mistake-head">
-                  <span class="mistake-id">Q28</span>
-                  <span class="mistake-title">Landed Cost Stock Interim</span>
-                  <span class="mistake-tag" style="color:#F59E0B;border-color:rgba(245,158,11,0.3);">Inventory</span>
-                </div>
-                <div class="mistake-desc">
-                  AVCO revaluation journal posting after landed cost allocation.
-                </div>
-                <div class="mistake-actions">
-                  <a href="#quiz-inventory" class="btn-mistake-tool">👁️ Review Soal</a>
-                  <a href="#audiobook" class="btn-mistake-tool">🎧 Audio Recap</a>
-                </div>
-              </div>
-
-              <div class="hasil-mistake-item">
-                <div class="mistake-head">
-                  <span class="mistake-id">Q42</span>
-                  <span class="mistake-title">Multi-Step Route Sequencing</span>
-                  <span class="mistake-tag" style="color:#F59E0B;border-color:rgba(245,158,11,0.3);">Inventory</span>
-                </div>
-                <div class="mistake-desc">
-                  Multi-step receipt push rule vs pull rule execution order.
-                </div>
-                <div class="mistake-actions">
-                  <a href="#quiz-inventory" class="btn-mistake-tool">👁️ Review Soal</a>
-                  <a href="#audiobook" class="btn-mistake-tool">🎧 Audio Recap</a>
-                </div>
-              </div>
+              </div>`;
+              }).join('')}
             </div>
 
-            <!-- Glowing Recovery Quiz CTA Card -->
+            ${mistakes.length > 0 ? `
             <div class="hasil-recovery-cta-card">
               <div class="cta-badge">⚡ SMART RECOVERY</div>
-              <div class="cta-title">Luncurkan 10 Soal Latihan Kelemahan</div>
-              <div class="cta-meta">Fokus: Inventory · MRP · Estimasi 9 menit</div>
+              <div class="cta-title">Latihan Soal yang Salah / Ragu</div>
+              <div class="cta-meta">Fokus: ${weakTopicNames.length > 0 ? weakTopicNames.join(' · ') : weakestName || mode}</div>
               <a href="#exam-play?mode=review" class="btn-start-recovery">
                 Mulai Recovery Quiz Sekarang →
               </a>
-            </div>
+            </div>` : ''}
           </div>
         </div>
       </div>
     </div>
   `;
 
-  // Attach PDF export mock handler
   container.querySelector('#btn-export-pdf')?.addEventListener('click', () => {
     window.print();
   });

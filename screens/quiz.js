@@ -66,7 +66,9 @@ export function renderQuiz(container, topicId) {
   let idx = 0;
   let selected = null;
   let submitted = false;
-  let score = 0;
+  let score = 0; // jumlah benar
+  let wrong = 0; // jumlah salah (dulu tidak dicatat, hasil menampilkan 0)
+  const answers = [];
   let confidence = null;
   let isBookmarked = false;
   let audioUnsubs = [];
@@ -325,10 +327,12 @@ export function renderQuiz(container, topicId) {
     container.querySelector('#btn-submit')?.addEventListener('click', () => {
       if (selected === null) return;
       submitted = true;
-      if (selected === q.jawaban) score++;
+      const isCorrect = selected === q.jawaban;
+      if (isCorrect) score++; else wrong++;
+      answers.push({ qId: q.id, topic: q.topic, isCorrect, selected });
       // Save immediately on submit; confidence is optional and must not
       // gate whether progress is recorded.
-      state.saveAnswer(q.id, selected === q.jawaban, 'yakin');
+      state.saveAnswer(q.id, isCorrect, 'yakin');
       state.recordActivity();
       state.updateHeader();
       render();
@@ -355,10 +359,37 @@ export function renderQuiz(container, topicId) {
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      const pct = Math.round((score / total) * 100);
-      state.addHistory({ mode: topic.nama, score, total, pct });
+      // Semua soal Latihan wajib dijawab sebelum lanjut, jadi tidak ada
+      // yang dilewati: benar + salah = total.
+      const skipped = total - score - wrong;
+      const points = score - 0.5 * wrong;
+      const pct = total > 0 ? Math.round((points / total) * 1000) / 10 : 0;
+      // Durasi aktual sesi: dari soal pertama tampil sampai hasil dibuka,
+      // termasuk waktu membaca feedback. Pace = durasi / soal dikerjakan
+      // (semua soal di Latihan dikerjakan).
+      const durationSec = Math.max(0, Math.round((Date.now() - startedAt) / 1000));
+      const attempted = score + wrong;
+      const paceSec = attempted > 0 ? Math.round(durationSec / attempted) : null;
+      const prev = state.getHistory().find(h => h.mode === topic.nama);
+      const prevDiffPct = prev && typeof prev.pct === 'number'
+        ? Math.round((pct - prev.pct) * 10) / 10 : null;
+      const topicScores = {};
+      answers.forEach(a => {
+        if (!topicScores[a.topic]) topicScores[a.topic] = { correct: 0, wrong: 0, skipped: 0, total: 0 };
+        topicScores[a.topic].total++;
+        if (a.isCorrect) topicScores[a.topic].correct++; else topicScores[a.topic].wrong++;
+      });
+      const result = {
+        mode: topic.nama, score, wrong, skipped, points, total, pct,
+        passed: pct >= 70, durationSec, attempted, paceSec, prevDiffPct,
+        topicScores, answers, date: new Date().toISOString(),
+      };
+      state.addHistory({ mode: topic.nama, score, wrong, skipped, points, total, pct, durationSec, paceSec });
       state.updateHeader();
-      window.location.hash = `#hasil?mode=${encodeURIComponent(topic.nama)}&score=${score}&total=${total}&pct=${pct}`;
+      sessionStorage.setItem('odoopro_last_result', JSON.stringify(result));
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      if (keyHandler) { window.removeEventListener('keydown', keyHandler); keyHandler = null; }
+      window.location.hash = '#hasil';
     }
   }
 
